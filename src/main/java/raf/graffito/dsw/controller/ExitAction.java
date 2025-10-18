@@ -6,7 +6,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.net.URL;
 
-public class ExitAction extends AbstractAction {
+public class ExitAction extends AbstractGraffAction {
     public ExitAction() {
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_F4, ActionEvent.ALT_MASK)); // Ovo je prečica za izlaz
         putValue(SMALL_ICON, loadIcon("/images/exit.png")); // Postavljanje ikonice
@@ -31,5 +31,9 @@ public class ExitAction extends AbstractAction {
     @Override
     public void actionPerformed(ActionEvent e) {
         System.exit(0);
+    }
+
+    public Icon loadIcon() {
+        return null;
     }
 }
