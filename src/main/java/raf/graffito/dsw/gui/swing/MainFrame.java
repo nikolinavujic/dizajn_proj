@@ -20,7 +20,7 @@ public class MainFrame extends JFrame {
         return instance;
     }
 
-    public MainFrame() {
+    private MainFrame() {
         initialize();
     }
 
@@ -36,11 +36,10 @@ public class MainFrame extends JFrame {
 
         actionManager = new ActionManager();
 
-        MyMenuBar menu = new MyMenuBar(); // Kreiranje menija
+        MyMenuBar menu = new MyMenuBar(actionManager); // Kreiranje menija
         setJMenuBar(menu); // Postavljanje menija na prozor
 
         MyToolBar toolBar = new MyToolBar(this); // Kreiranje toolbar-a
         add(toolBar, BorderLayout.NORTH); // Postavljanje toolbar-a na vrh prozora
     }
-
 }
