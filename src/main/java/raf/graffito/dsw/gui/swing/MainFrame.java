@@ -1,10 +1,12 @@
 package raf.graffito.dsw.gui.swing;
 
+import lombok.Getter;
 import raf.graffito.dsw.controller.ActionManager;
 
 import javax.swing.*;
 import java.awt.*;
 
+@Getter
 public class MainFrame extends JFrame {
 
     // Buduća polja za sve komponente view-a na glavnom prozoru
@@ -41,7 +43,4 @@ public class MainFrame extends JFrame {
         add(toolBar, BorderLayout.NORTH); // Postavljanje toolbar-a na vrh prozora
     }
 
-    public ActionManager getActionManager() {
-        return actionManager;
-    }
 }
