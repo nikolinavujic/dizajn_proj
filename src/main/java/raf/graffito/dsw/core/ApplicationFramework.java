@@ -12,12 +12,12 @@ public class ApplicationFramework {
         return instance;
     }
 
-    public ApplicationFramework(){
+    private ApplicationFramework(){
         initialize();
     }
 
     public void initialize(){
-        MainFrame mainFrame = new MainFrame();
+        MainFrame mainFrame = MainFrame.getInstance();
         mainFrame.setVisible(true);
     }
 }

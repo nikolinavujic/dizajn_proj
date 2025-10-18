@@ -14,12 +14,11 @@ import java.awt.event.KeyEvent;
 public class MyMenuBar extends JMenuBar {
     private ActionManager actionManager;
 
-    public MyMenuBar() {
-        actionManager = new ActionManager();
+    public MyMenuBar(ActionManager actionManager) {
+        this.actionManager = actionManager;
         JMenu fileMenu = new JMenu("File");
         fileMenu.setMnemonic(KeyEvent.VK_F);
-        ExitAction exitAction = new ExitAction();
-        fileMenu.add(exitAction);
+        fileMenu.add(actionManager.getExitAction());
         add(fileMenu);
         JMenuItem menuItemAboutUs = new JMenuItem(actionManager.getAboutUs());
         add(menuItemAboutUs);
