@@ -13,11 +13,6 @@ public class AboutUs extends AbstractGraffAction {
     }
 
     @Override
-    public Icon loadIcon() {
-        return null;
-    }
-
-    @Override
     public void actionPerformed(ActionEvent e) {
         JDialog dijalog = new JDialog();
         dijalog.setTitle("About Us");
