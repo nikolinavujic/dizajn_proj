@@ -21,5 +21,5 @@ public class ExitAction extends AbstractGraffAction {
 
     public Icon loadIcon() {
         return null;
-    }
+    }   
 }
