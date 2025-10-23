@@ -14,6 +14,7 @@ public class Presentation extends GraffNodeComposite{
         super(parent);
         this.naziv = naziv;
     }
+
     @Override
     public String dajNaziv() {
         return naziv;

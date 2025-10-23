@@ -19,11 +19,6 @@ public abstract class GraffNodeComposite extends GraffNode {
         children.add(child);
     }
 
-    public void removeChild(GraffNode child) {
-        children.remove(child);
-        child.setParent(null);
-    }
-
     @Override
     public GraffNode findByName(String name) {
         if(dajNaziv().equals(name)){
