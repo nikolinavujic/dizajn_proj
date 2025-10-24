@@ -25,8 +25,7 @@ public abstract class GraffNodeComposite extends GraffNode {
             return this;
         }
         for(GraffNode dete : children){
-            GraffNode pronadjen = (GraffNodeComposite)dete;
-            pronadjen = dete.findByName(name);
+            GraffNode pronadjen = dete.findByName(name);
             if(pronadjen != null){
                 return pronadjen;
             }

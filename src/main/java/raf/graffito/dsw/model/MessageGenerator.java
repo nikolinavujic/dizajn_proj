@@ -11,7 +11,7 @@ public class MessageGenerator implements IMessageGenerator{
     private LocalDateTime datumVreme;
     private String content;
 
-    public MessageGenerator(TipErrora tipErrora, String poruka) {
+    public MessageGenerator(TipErrora tipErrora, String content) {
         this.tipErrora = tipErrora;
         this.datumVreme = LocalDateTime.now();
         this.content = content;
@@ -27,10 +27,10 @@ public class MessageGenerator implements IMessageGenerator{
         JOptionPane.showMessageDialog(dijalog, celaPoruka);
     }
 
-   /* @Override
+   @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb = sb.append("[" + tipErrora + "]" + "["+ datumVreme + "]" + poruka);
+        sb = sb.append("[" + tipErrora + "]" + "["+ datumVreme + "]" + content);
         return sb.toString();
-    }*/
+    }
 }
