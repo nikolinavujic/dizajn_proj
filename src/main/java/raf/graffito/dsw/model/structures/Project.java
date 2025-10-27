@@ -1,12 +1,15 @@
-package raf.graffito.dsw.model;
+package raf.graffito.dsw.model.structures;
 import lombok.Getter;
 import lombok.Setter;
+import raf.graffito.dsw.model.composite.GraffNode;
+import raf.graffito.dsw.model.composite.GraffNodeComposite;
+
 import java.util.ArrayList;
 
 @Getter
 @Setter
 
-public class Project extends GraffNodeComposite{
+public class Project extends GraffNodeComposite {
     private String naslov;
     private String autor;
     private int brSlajdova;

@@ -2,12 +2,15 @@ package raf.graffito.dsw.gui.swing;
 
 import lombok.Getter;
 import raf.graffito.dsw.controller.ActionManager;
+import raf.graffito.dsw.model.message.Poruka;
+import raf.graffito.dsw.model.message.TipPoruke;
+import raf.graffito.dsw.observer.ISubscriber;
 
 import javax.swing.*;
 import java.awt.*;
 
 @Getter
-public class MainFrame extends JFrame {
+public class MainFrame extends JFrame implements ISubscriber<Poruka> {
 
     // Buduća polja za sve komponente view-a na glavnom prozoru
     private ActionManager actionManager;
@@ -41,5 +44,15 @@ public class MainFrame extends JFrame {
 
         MyToolBar toolBar = new MyToolBar(this); // Kreiranje toolbar-a
         add(toolBar, BorderLayout.NORTH); // Postavljanje toolbar-a na vrh prozora
+    }
+
+    @Override
+    public void update(Poruka poruka) {
+        if(poruka.getType() == TipPoruke.GRESKA){
+            JOptionPane.showMessageDialog(this, poruka.getContent(), String.valueOf(poruka.getType()), JOptionPane.ERROR_MESSAGE);
+        }
+        else if(poruka.getType() == TipPoruke.OBAVESTENJE){
+            JOptionPane.showMessageDialog(this, poruka.getContent(), String.valueOf(poruka.getType()), JOptionPane.INFORMATION_MESSAGE);
+        }
     }
 }

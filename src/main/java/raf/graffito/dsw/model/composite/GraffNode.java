@@ -1,17 +1,15 @@
-package raf.graffito.dsw.model;
+package raf.graffito.dsw.model.composite;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
 
 public abstract class GraffNode {
     private GraffNode parent;
 
     public GraffNode(GraffNode parent) {
-        this.parent = parent;
-    }
-
-    public GraffNode getParent() {
-        return parent;
-    }
-
-    public void setParent(GraffNode parent) {
         this.parent = parent;
     }
 
