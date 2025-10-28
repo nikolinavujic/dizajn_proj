@@ -7,11 +7,11 @@ import lombok.Setter;
 @Setter
 
 public class Poruka {
-    private String content;
     private TipPoruke type;
+    private String content;
 
-    public Poruka(String content, TipPoruke type) {
-        this.content = content;
+    public Poruka(TipPoruke type, String content) {
         this.type = type;
+        this.content = content;
     }
 }
