@@ -32,7 +32,7 @@ public class MessageGenerator implements IPublisher<Poruka> {
     }
 
     public void generisiPoruku(String content, TipPoruke type){
-        Poruka poruka = new Poruka(content, type);
+        Poruka poruka = new Poruka(type, content);
         notifySubscribers(poruka);
     }
 }
