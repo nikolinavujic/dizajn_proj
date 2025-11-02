@@ -1,11 +1,11 @@
 package raf.graffito.dsw.observer;
 
 //genericki interfejs - <T>
-public interface IPublisher<T> {
+public interface IPublisher {
 
-    void addSubscriber(ISubscriber<T> sub1);
+    void addSubscriber(ISubscriber sub1);
 
-    void removeSubscriber(ISubscriber<T> sub2);
+    void removeSubscriber(ISubscriber sub2);
 
-    void notifySubscribers(T poruka);
+    void notifySubscribers();
 }

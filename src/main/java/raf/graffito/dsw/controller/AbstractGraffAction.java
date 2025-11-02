@@ -4,7 +4,7 @@ import java.awt.*;
 import java.net.URL;
 
 public abstract class AbstractGraffAction extends AbstractAction{
-    protected Icon loadIcon(String path) {
+    public Icon loadIcon(String path) {
         URL imageURL = getClass().getResource(path);
         if (imageURL != null) {
             return new ImageIcon(scaleImg(new ImageIcon(imageURL).getImage(),30,30));

@@ -1,19 +1,27 @@
 package raf.graffito.dsw.model.message;
+import lombok.Getter;
+import lombok.Setter;
 import raf.graffito.dsw.observer.IPublisher;
 import raf.graffito.dsw.observer.ISubscriber;
 import raf.graffito.dsw.model.logger.Logger;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
-public class MessageGenerator implements IPublisher<Poruka> {
-    private Poruka poruka;
+@Getter
+@Setter
 
-    private ArrayList<ISubscriber<Poruka>> subscribers = new ArrayList<>();
+public class MessageGenerator implements IPublisher{
+    private String content;
+    private TipPoruke type;
+    private String timestamp;
+    private ArrayList<ISubscriber> subscribers = new ArrayList<>();
 
     @Override
     public void addSubscriber(ISubscriber sub) {
         if(sub != null && !subscribers.contains(sub)){
-            subscribers.add((Logger) sub);
+            subscribers.add(sub);
         }
     }
 
@@ -25,14 +33,18 @@ public class MessageGenerator implements IPublisher<Poruka> {
     }
 
     @Override
-    public void notifySubscribers(Poruka poruka) {
+    public void notifySubscribers() {
         for(ISubscriber subscriber : subscribers){
-            subscriber.update(poruka);
+            subscriber.updateState();
         }
     }
 
     public void generisiPoruku(String content, TipPoruke type){
-        Poruka poruka = new Poruka(type, content);
-        notifySubscribers(poruka);
+        this.content = content;
+        this.type = type;
+        LocalDateTime datumVreme = LocalDateTime.now();
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("dd.MM.yyyy. HH:mm");
+        this.timestamp = datumVreme.format(format);
+        notifySubscribers();
     }
 }
