@@ -1,18 +1,21 @@
 package raf.graffito.dsw.model.logger;
 
-import raf.graffito.dsw.model.message.Poruka;
+import raf.graffito.dsw.model.message.MessageGenerator;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class ConsoleLogger implements Logger {
+    private final MessageGenerator mg;
+
+    public ConsoleLogger(MessageGenerator mg) {
+        this.mg = mg;
+        mg.addSubscriber(this);
+    }
 
     @Override
-    public void update(Poruka poruka) {
-        LocalDateTime datumVreme = LocalDateTime.now();
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("dd.MM.yyyy. HH:mm");
-        String timestamp = datumVreme.format(format);
-        System.out.println("[" + poruka.getType() + "]" + "[" + timestamp + "]" + poruka.getContent());
+    public void updateState() {
+        System.out.println("[" + mg.getType() + "]" + "[" + mg.getTimestamp() + "]" + mg.getContent());
     }
 
 }

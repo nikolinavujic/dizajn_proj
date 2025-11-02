@@ -5,7 +5,6 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 
 public class ExitAction extends AbstractGraffAction {
-
     private static final String ICON_PATH = "/images/exit.png";
     private static final String ACTION_NAME = "Exit";
 
