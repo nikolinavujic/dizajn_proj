@@ -1,9 +1,6 @@
-package raf.graffito.dsw.model.logger;
+package raf.graffito.dsw.gui.swing.logger;
 
-import raf.graffito.dsw.model.message.MessageGenerator;
-
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import raf.graffito.dsw.gui.swing.message.MessageGenerator;
 
 public class ConsoleLogger implements Logger {
     private final MessageGenerator mg;

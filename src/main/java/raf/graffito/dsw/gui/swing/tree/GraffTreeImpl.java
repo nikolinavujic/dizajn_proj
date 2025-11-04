@@ -1,19 +1,22 @@
 package raf.graffito.dsw.gui.swing.tree;
 
+import lombok.Getter;
 import raf.graffito.dsw.core.ApplicationFramework;
-import raf.graffito.dsw.gui.swing.MainFrame;
+import raf.graffito.dsw.gui.swing.tree.controller.GraffTreeCellEditor;
+import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.gui.swing.tree.model.GraffTreeItem;
 import raf.graffito.dsw.gui.swing.tree.view.GraffTreeView;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.composite.GraffNodeComposite;
-import raf.graffito.dsw.model.message.TipErrora;
-import raf.graffito.dsw.model.message.TipPoruke;
+import raf.graffito.dsw.gui.swing.message.TipErrora;
+import raf.graffito.dsw.gui.swing.message.TipPoruke;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.model.structures.Workspace;
 
 import javax.swing.*;
+import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import java.awt.*;
 
@@ -45,10 +48,12 @@ public class GraffTreeImpl implements GraffTree{
             pres.addSlide(slide);
             return slide;
         }
-        else if(parent instanceof Slide){
-            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.SLIDE_CANT_HAVE_CHILDREN.toString(), TipPoruke.GRESKA);
-        }
         return null;
+    }
+
+    @Override
+    public GraffTreeView getGraffTreeView() {
+        return graffTreeView;
     }
 
     @Override
@@ -56,17 +61,20 @@ public class GraffTreeImpl implements GraffTree{
         GraffTreeItem root = new GraffTreeItem(workspace);
         treeModel = new DefaultTreeModel(root);
         graffTreeView = new GraffTreeView(treeModel);
+
+        graffTreeView.setEditable(true);
+        graffTreeView.setCellEditor(new GraffTreeCellEditor(graffTreeView, new DefaultTreeCellRenderer()));
+        graffTreeView.setInvokesStopCellEditing(true);
+
         return graffTreeView;
     }
 
     @Override
     public void addChild(GraffTreeItem parent) {
-        if(!(parent.getGraffNode() instanceof GraffNodeComposite)) return;
-
         GraffNode node = parent.getGraffNode();
 
         if(node instanceof Slide){
-            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.SLIDE_CANT_HAVE_CHILDREN.toString(), TipPoruke.GRESKA);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.SLIDE_CANT_HAVE_SLIDE.toString(), TipPoruke.GRESKA);
             return;
         }
 
@@ -141,6 +149,37 @@ public class GraffTreeImpl implements GraffTree{
         izbor.add(btnSlajd);
         izbor.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         izbor.setVisible(true);
+    }
+
+    @Override
+    public void deleteChild(GraffTreeItem selectedChild) {
+        if(selectedChild == null) return;
+
+        GraffNode node = selectedChild.getGraffNode();
+        GraffNode parent = node.getParent();
+
+        if(node instanceof Workspace){
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.NODE_CANNOT_BE_DELETED.toString(), TipPoruke.GRESKA);
+            return;
+        }
+
+        if(parent instanceof Project proj){
+            if(node instanceof Presentation pres){
+                proj.removePresentation(pres);
+            }
+            else if(node instanceof Slide slide){
+                proj.removeSlide(slide);
+            }
+        }
+        else if(parent instanceof Presentation pres){
+            if(node instanceof Slide slide){
+                pres.removeSlide(slide);
+            }
+        }
+
+        DefaultTreeModel model = (DefaultTreeModel) graffTreeView.getModel();
+        model.removeNodeFromParent(selectedChild);
+        SwingUtilities.updateComponentTreeUI(graffTreeView);
     }
 
     @Override

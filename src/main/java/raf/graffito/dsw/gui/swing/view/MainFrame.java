@@ -1,12 +1,12 @@
-package raf.graffito.dsw.gui.swing;
+package raf.graffito.dsw.gui.swing.view;
 
 import lombok.Getter;
 import raf.graffito.dsw.controller.ActionManager;
 import raf.graffito.dsw.core.ApplicationFramework;
 import raf.graffito.dsw.gui.swing.tree.GraffTree;
 import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
-import raf.graffito.dsw.model.message.MessageGenerator;
-import raf.graffito.dsw.model.message.TipPoruke;
+import raf.graffito.dsw.gui.swing.message.MessageGenerator;
+import raf.graffito.dsw.gui.swing.message.TipPoruke;
 import raf.graffito.dsw.observer.ISubscriber;
 
 import javax.swing.*;

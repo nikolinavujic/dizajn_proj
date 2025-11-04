@@ -8,6 +8,8 @@ public class ActionManager {
     private ExitAction exitAction;
     private AboutUs aboutUs;
     private NewNodeAction newNodeAction;
+    private DeleteNodeAction deleteNodeAction;
+    private ChangeNameAction changeNameAction;
 
     public ActionManager() {
         init();
@@ -17,5 +19,7 @@ public class ActionManager {
         exitAction = new ExitAction();
         aboutUs = new AboutUs();
         newNodeAction = new NewNodeAction();
+        deleteNodeAction = new DeleteNodeAction();
+        changeNameAction = new ChangeNameAction();
     }
 }

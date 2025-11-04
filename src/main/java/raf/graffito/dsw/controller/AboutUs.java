@@ -1,7 +1,5 @@
 package raf.graffito.dsw.controller;
 
-import raf.graffito.dsw.gui.swing.MyMenuBar;
-
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;

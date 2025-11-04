@@ -1,4 +1,4 @@
-package raf.graffito.dsw.model.composite;
+package raf.graffito.dsw.model.repository;
 
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;

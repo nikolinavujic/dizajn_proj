@@ -1,11 +1,9 @@
-package raf.graffito.dsw.model.logger;
+package raf.graffito.dsw.gui.swing.logger;
 
-import raf.graffito.dsw.model.message.MessageGenerator;
+import raf.graffito.dsw.gui.swing.message.MessageGenerator;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 public class FileLogger implements Logger {
     private final MessageGenerator mg;
@@ -18,7 +16,7 @@ public class FileLogger implements Logger {
     @Override
     public void updateState() {
         String msg = "[" + mg.getType() + "]" + "[" + mg.getTimestamp() + "]" + mg.getContent();
-        try(BufferedWriter bw = new BufferedWriter(new FileWriter("src/main/resources/log.txt"))){
+        try(BufferedWriter bw = new BufferedWriter(new FileWriter("src/main/resources/log.txt", true))){
             bw.write(msg);
             bw.newLine();
         } catch (Exception e) {

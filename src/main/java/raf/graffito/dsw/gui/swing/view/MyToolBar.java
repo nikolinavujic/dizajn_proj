@@ -1,4 +1,4 @@
-package raf.graffito.dsw.gui.swing;
+package raf.graffito.dsw.gui.swing.view;
 
 import javax.swing.*;
 
@@ -15,5 +15,7 @@ public class MyToolBar extends JToolBar {
     private void init(){
         add(mainFrame.getActionManager().getExitAction());
         add(mainFrame.getActionManager().getNewNodeAction());
+        add(mainFrame.getActionManager().getDeleteNodeAction());
+        add(mainFrame.getActionManager().getChangeNameAction());
     }
 }

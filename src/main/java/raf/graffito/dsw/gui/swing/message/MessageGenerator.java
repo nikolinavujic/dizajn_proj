@@ -1,9 +1,8 @@
-package raf.graffito.dsw.model.message;
+package raf.graffito.dsw.gui.swing.message;
 import lombok.Getter;
 import lombok.Setter;
 import raf.graffito.dsw.observer.IPublisher;
 import raf.graffito.dsw.observer.ISubscriber;
-import raf.graffito.dsw.model.logger.Logger;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
