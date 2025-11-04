@@ -1,4 +1,4 @@
-package raf.graffito.dsw.model.logger;
+package raf.graffito.dsw.gui.swing.logger;
 
 import raf.graffito.dsw.observer.ISubscriber;
 

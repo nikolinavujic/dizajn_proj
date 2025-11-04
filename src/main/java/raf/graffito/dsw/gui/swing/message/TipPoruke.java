@@ -1,4 +1,4 @@
-package raf.graffito.dsw.model.message;
+package raf.graffito.dsw.gui.swing.message;
 
 public enum TipPoruke {
     GRESKA,

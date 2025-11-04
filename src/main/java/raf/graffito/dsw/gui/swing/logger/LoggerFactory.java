@@ -1,6 +1,6 @@
-package raf.graffito.dsw.model.logger;
+package raf.graffito.dsw.gui.swing.logger;
 
-import raf.graffito.dsw.model.message.MessageGenerator;
+import raf.graffito.dsw.gui.swing.message.MessageGenerator;
 
 public class LoggerFactory {
 
@@ -8,7 +8,7 @@ public class LoggerFactory {
         if(tipLogera == null || mg == null){
             return null;
         }
-        //moze da se zameni obicnim switchom
+
         return switch (tipLogera.toLowerCase()) {
             case "consolelogger" -> new ConsoleLogger(mg);
             case "filelogger" -> new FileLogger(mg);

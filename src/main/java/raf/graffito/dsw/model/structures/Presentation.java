@@ -21,12 +21,19 @@ public class Presentation extends GraffNodeComposite {
 
     public void addSlide(Slide slide){
         if(slide != null && !slajdoviPrez.contains(slide)) {
-            if(slide.getNaziv() == null || slide.getNaziv().isBlank()){
-                slide.setNaziv("Slide " + nextSlideNum++);
+            while(true){
+                String newName = "Slide " + nextSlideNum;
+                if(!existsSlideByName(newName)){
+                    slide.setNaziv(newName);
+                    slide.setName(newName);
+                    slide.setParent(this);
+                    slajdoviPrez.add(slide);
+                    addChild(slide);
+                    nextSlideNum++;
+                    break;
+                }
+                nextSlideNum++;
             }
-            slide.setParent(this);
-            slajdoviPrez.add(slide);
-            addChild(slide);
         }
     }
 
@@ -35,6 +42,15 @@ public class Presentation extends GraffNodeComposite {
             slajdoviPrez.remove(slide);
             removeChild(slide);
         }
+    }
+
+    private boolean existsSlideByName(String naziv){
+        for(Slide s : slajdoviPrez){
+            if(s.getName().equalsIgnoreCase(naziv)){
+                return true;
+            }
+        }
+        return false;
     }
 
     public void setNaziv(String naziv) {

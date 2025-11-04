@@ -1,14 +1,8 @@
-package raf.graffito.dsw.gui.swing;
+package raf.graffito.dsw.gui.swing.view;
 
-
-
-import raf.graffito.dsw.controller.AboutUs;
 import raf.graffito.dsw.controller.ActionManager;
-import raf.graffito.dsw.controller.ExitAction;
 
 import javax.swing.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 
 public class MyMenuBar extends JMenuBar {
@@ -19,6 +13,9 @@ public class MyMenuBar extends JMenuBar {
         JMenu fileMenu = new JMenu("File");
         fileMenu.setMnemonic(KeyEvent.VK_F);
         fileMenu.add(actionManager.getExitAction());
+        fileMenu.add(actionManager.getNewNodeAction());
+        fileMenu.add(actionManager.getDeleteNodeAction());
+        fileMenu.add(actionManager.getChangeNameAction());
         add(fileMenu);
         JMenuItem menuItemAboutUs = new JMenuItem(actionManager.getAboutUs());
         add(menuItemAboutUs);
