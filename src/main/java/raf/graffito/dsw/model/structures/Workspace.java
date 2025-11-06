@@ -1,37 +1,45 @@
 package raf.graffito.dsw.model.structures;
 
 import lombok.Getter;
+import lombok.Setter;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.composite.GraffNodeComposite;
 
-import java.util.ArrayList;
+import java.io.Serializable;
 
 @Getter
-
-public class Workspace extends GraffNodeComposite {
-    private final ArrayList<Project> projekti = new ArrayList<>();
+@Setter
+public class Workspace extends GraffNodeComposite implements Serializable {
     private int nextProjectNum = 1;
 
     public Workspace(String name) {
         super(null, name);
     }
 
-    public void addProject(Project project){
-        if(project != null && !projekti.contains(project)){
-            if(project.getTitle() == null || project.getTitle().isBlank()) {
-                project.setTitle("Project " + nextProjectNum++);
+    @Override
+    public void addChild(GraffNode child) {
+        if (!(child instanceof Project project)) return;
+        while (true) {
+            String newName = "Project " + nextProjectNum;
+            if (!existsChildByName(newName)) {
+                project.setTitle(newName);
+                project.setName(newName);
+                project.setParent(this);
+                super.addChild(project);
+                nextProjectNum++;
+                break;
             }
-            project.setParent(this);
-            projekti.add(project);
-            addChild(project);
+            nextProjectNum++;
         }
     }
 
-    public void removeProject(Project project){
-        if(project != null){
-            projekti.remove(project);
-            removeChild(project);
-            if(projekti.isEmpty()) nextProjectNum = 1;
-        }
+    @Override
+    public void removeChild(GraffNode child) {
+        super.removeChild(child);
+        if (getChildren().isEmpty()) nextProjectNum = 1;
+    }
+
+    private boolean existsChildByName(String title) {
+        return getChildren().stream().anyMatch(c -> c.getName().equalsIgnoreCase(title));
     }
 }
