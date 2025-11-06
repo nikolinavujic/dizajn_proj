@@ -1,6 +1,6 @@
 package raf.graffito.dsw.gui.swing.tree.view;
 
-import lombok.Getter;
+import raf.graffito.dsw.gui.swing.tree.GraffTreeTransferHandler;
 import raf.graffito.dsw.gui.swing.tree.controller.GraffTreeCellEditor;
 import raf.graffito.dsw.gui.swing.tree.controller.GraffTreeSelectionListener;
 
@@ -16,5 +16,9 @@ public class GraffTreeView extends JTree {
         setCellEditor(new GraffTreeCellEditor(this, gtcr));
         setCellRenderer(gtcr);
         setEditable(true);
+
+        setDragEnabled(true);
+        setDropMode(DropMode.ON_OR_INSERT);
+        setTransferHandler(new GraffTreeTransferHandler());
     }
 }

@@ -1,6 +1,5 @@
 package raf.graffito.dsw.observer;
 
-//genericki interfejs - <T>
 public interface IPublisher {
 
     void addSubscriber(ISubscriber sub1);
