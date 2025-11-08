@@ -63,7 +63,7 @@ public class Presentation extends GraffNodeComposite implements Serializable, IP
 
     @Override
     public void removeSubscriber(ISubscriber sub) {
-        subscribers.add(sub);
+        subscribers.remove(sub);
     }
 
     @Override

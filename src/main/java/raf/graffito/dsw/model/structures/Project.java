@@ -9,24 +9,28 @@ import raf.graffito.dsw.gui.swing.tree.view.GraffTreeView;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.composite.GraffNodeComposite;
+import raf.graffito.dsw.model.decorator.*;
 import raf.graffito.dsw.observer.IPublisher;
 import raf.graffito.dsw.observer.ISubscriber;
 
 import javax.swing.*;
 import javax.swing.tree.DefaultTreeModel;
+import java.awt.*;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 @Getter
 @Setter
 
-public class Project extends GraffNodeComposite implements IPublisher {
+public class Project extends GraffNodeComposite implements Serializable, IPublisher, GraffColor {
     private String title;
     private String author;
     private int number = 0;
 
     private int nextPresentationNum = 1;
     private int nextSlideNum = 1;
+    private GraffColor graffColor;
 
     private final List<ISubscriber> subscribers = new ArrayList<>();
 
@@ -34,6 +38,12 @@ public class Project extends GraffNodeComposite implements IPublisher {
         super(parent, title);
         this.title = title;
         this.author = author;
+
+        GraffColor base = new SimpleColor();
+        base = new ColorR(base);
+        base = new ColorG(base);
+        base = new ColorB(base);
+        this.graffColor = base;
     }
 
     @Override
@@ -128,5 +138,49 @@ public class Project extends GraffNodeComposite implements IPublisher {
         for(ISubscriber sub : subscribers){
             sub.updateState();
         }
+    }
+
+    public Color getAWTColor() {
+        return new Color(graffColor.getR(), graffColor.getG(), graffColor.getB());
+    }
+
+    @Override
+    public String getColorRGB() {
+        return graffColor.getColorRGB();
+    }
+
+    @Override
+    public void setColorRGB(String colorRGB) {
+        graffColor.setColorRGB(colorRGB);
+    }
+
+    @Override
+    public int getR() {
+        return graffColor.getR();
+    }
+
+    @Override
+    public int getG() {
+        return graffColor.getG();
+    }
+
+    @Override
+    public int getB() {
+        return graffColor.getB();
+    }
+
+    @Override
+    public void setR(int r) {
+        graffColor.setR(r);
+    }
+
+    @Override
+    public void setG(int g) {
+        graffColor.setG(g);
+    }
+
+    @Override
+    public void setB(int b) {
+        graffColor.setB(b);
     }
 }

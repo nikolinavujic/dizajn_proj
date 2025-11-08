@@ -1,32 +1,55 @@
 package raf.graffito.dsw.view;
 
+import lombok.Getter;
+import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.observer.ISubscriber;
 
 import javax.swing.*;
+import java.awt.*;
 
+@Getter
 public class PresentationView extends JPanel implements ISubscriber {
     private final Presentation presentation;
     private final JTabbedPane tabbedPane;
+    private JPanel slidesPanel;
 
     public PresentationView(Presentation presentation, JTabbedPane tabbedPane) {
         this.presentation = presentation;
         this.tabbedPane = tabbedPane;
         presentation.addSubscriber(this);
-        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        add(new JLabel("- pres: " + presentation.getNaziv()));
+        setLayout(new BorderLayout());
+        slidesPanel = new JPanel();
+        slidesPanel.setLayout(new BoxLayout(slidesPanel, BoxLayout.Y_AXIS));
+        JScrollPane scrollPane = new JScrollPane(slidesPanel);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        add(scrollPane, BorderLayout.CENTER);
+        loadSlides();
     }
 
+    private void loadSlides() {
+    }
+
+    @Override
     public void updateState() {
         SwingUtilities.invokeLater(() -> {
-            int index = tabbedPane.indexOfComponent(this);
+            MainFrame frame = MainFrame.getInstance();
+
+            // update naziva taba
+            int index = frame.getTabbedPane().indexOfComponent(this);
             if(index != -1){
-                tabbedPane.setTitleAt(index, presentation.getNaziv());
+                frame.getTabbedPane().setTitleAt(index, presentation.getNaziv());
+            }
+
+            // update dp panela ako je ovo selektovana prezentacija
+            if(frame.getTabbedPane().getSelectedComponent() == this) {
+                frame.getLblPrez().setText(" - Presentation: " + presentation.getNaziv());
+                if(presentation.getParent() instanceof raf.graffito.dsw.model.structures.Project proj){
+                    frame.getLblProj().setText(" - Project: " + proj.getTitle());
+                    frame.getLblAuthor().setText(" - Author: " + proj.getAuthor());
+                }
             }
         });
-    }
-
-    public Presentation getPresentation() {
-        return presentation;
     }
 }

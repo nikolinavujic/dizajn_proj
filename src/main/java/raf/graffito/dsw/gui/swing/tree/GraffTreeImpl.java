@@ -8,12 +8,12 @@ import raf.graffito.dsw.gui.swing.tree.view.GraffTreeView;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.gui.swing.message.TipErrora;
 import raf.graffito.dsw.gui.swing.message.TipPoruke;
+import raf.graffito.dsw.model.composite.GraffNodeComposite;
 import raf.graffito.dsw.model.factory.GraffNodeFactory;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.model.structures.Workspace;
-import raf.graffito.dsw.view.PresentationView;
 import raf.graffito.dsw.view.ProjectView;
 
 import javax.swing.*;
@@ -22,8 +22,12 @@ import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 import java.awt.*;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.Transferable;
+import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.IOException;
 
 public class GraffTreeImpl implements GraffTree {
     private DefaultTreeModel treeModel;
@@ -65,34 +69,29 @@ public class GraffTreeImpl implements GraffTree {
         graffTreeView.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) {
-                    TreePath path = graffTreeView.getPathForLocation(e.getX(), e.getY());
-                    if (path == null) return;
-
-                    Object nodeObj = ((GraffTreeItem) path.getLastPathComponent()).getUserObject();
-                    MainFrame frame = MainFrame.getInstance();
-
-                    if (nodeObj instanceof Presentation pres) {
-                        // Otvori tab ako nije otvoren
-                        frame.addPresentationTabs(pres);
-
-                        // Update desnog panela sa nazivom prezentacije
-                        JPanel dp = frame.getDp();
-                        dp.removeAll();
-                        dp.add(new JLabel("Prezentacija: " + pres.getNaziv()));
-                        dp.revalidate();
-                        dp.repaint();
-
-                    } else if (nodeObj instanceof Project proj) {
-                        // Samo update desnog panela sa informacijama o projektu
-                        JPanel dp = frame.getDp();
-                        dp.removeAll();
-                        JPanel infoPanel = new JPanel(new GridLayout(2,1));
-                        infoPanel.add(new JLabel("Projekt: " + proj.getTitle()));
-                        infoPanel.add(new JLabel("Autor: " + proj.getAuthor()));
-                        dp.add(infoPanel);
-                        dp.revalidate();
-                        dp.repaint();
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
+                    Object node = graffTreeView.getLastSelectedPathComponent();
+                    if (node instanceof GraffTreeItem item) {
+                        GraffNode gn = item.getGraffNode();
+                        MainFrame frame = MainFrame.getInstance();
+                        if (gn instanceof Project proj) {
+                            frame.getTabbedPane().removeAll();
+                            ProjectView projView = new ProjectView(proj);
+                            proj.addSubscriber(projView);
+                            for (GraffNode child : proj.getChildren()) {
+                                if (child instanceof Presentation pres) {
+                                    frame.addPresentationTabs(pres);
+                                }
+                            }
+                            if (!proj.getChildren().isEmpty()) {
+                                for (GraffNode child : proj.getChildren()) {
+                                    if (child instanceof Presentation firstPres) {
+                                        frame.addPresentationTabs(firstPres);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -126,20 +125,30 @@ public class GraffTreeImpl implements GraffTree {
         JButton btnSlajd = new JButton("Slide");
 
         btnPrezentacija.addActionListener(e -> {
+            Project project = null;
+            Presentation presentation = null;
             if (node instanceof Workspace ws) {
-                Project project = (Project) createChild(ws, "Project");
+                project = (Project) createChild(ws, "Project");
                 ws.addChild(project);
 
-                Presentation presentation = (Presentation) createChild(project, "Presentation");
+                presentation = (Presentation) createChild(project, "Presentation");
                 project.addChild(presentation);
 
                 GraffTreeItem projectItem = new GraffTreeItem(project);
                 projectItem.add(new GraffTreeItem(presentation));
                 parent.add(projectItem);
+
+                openColorDialog(project);
             } else if (node instanceof Project pr) {
-                Presentation presentation = (Presentation) createChild(node, "Presentation");
+                presentation = (Presentation) createChild(node, "Presentation");
                 pr.addChild(presentation);
                 parent.add(new GraffTreeItem(presentation));
+
+                MainFrame frame = MainFrame.getInstance();
+                Presentation currPres = frame.getCurrPresentation();
+                if (currPres != null && currPres.getParent() == pr) {
+                    frame.addPresentationTabs(presentation);
+                }
             }
             expandAndRefresh(parent);
             izbor.dispose();
@@ -156,6 +165,8 @@ public class GraffTreeImpl implements GraffTree {
                 GraffTreeItem projectItem = new GraffTreeItem(project);
                 projectItem.add(new GraffTreeItem(slide));
                 parent.add(projectItem);
+
+                openColorDialog(project);
             } else if (node instanceof Project pr) {
                 Slide slide = (Slide) createChild(node, "Slide");
                 pr.addChild(slide);
@@ -173,6 +184,75 @@ public class GraffTreeImpl implements GraffTree {
         expandAllNodes(graffTreeView);
     }
 
+    public void openColorDialog(Project project) {
+        JDialog color = new JDialog(MainFrame.getInstance(), "Odaberi boju", true);
+        color.setLayout(new BorderLayout());
+        color.setSize(350, 150);
+        color.setLocationRelativeTo(MainFrame.getInstance());
+        JLabel lblBoja = new JLabel("Boja (RGB):");
+        JPanel bojaRGBPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        bojaRGBPanel.add(lblBoja);
+        JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
+        inputPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JPanel rgbPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 5));
+        JLabel lblR = new JLabel("R");
+        JTextField txtR = new JTextField(4);
+        JLabel lblG = new JLabel("G");
+        JTextField txtG = new JTextField(4);
+        JLabel lblB = new JLabel("B");
+        JTextField txtB = new JTextField(4);
+        rgbPanel.add(lblR);
+        rgbPanel.add(txtR);
+        rgbPanel.add(lblG);
+        rgbPanel.add(txtG);
+        rgbPanel.add(lblB);
+        rgbPanel.add(txtB);
+        JButton btnOk = new JButton("OK");
+        JPanel panelBtn = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        panelBtn.add(btnOk);
+        btnOk.addActionListener(e1 -> {
+            try{
+                int r = Integer.parseInt(txtR.getText().trim());
+                int g = Integer.parseInt(txtG.getText().trim());
+                int b = Integer.parseInt(txtB.getText().trim());
+                if(r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255){
+                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("RGB mora biti u opsegu 0-255.", TipPoruke.GRESKA);
+                    return;
+                }
+                Color selectedColor = new Color(r, g, b);
+                boolean colorUsed = false;
+                if (project.getParent() instanceof Workspace ws) {
+                    for (GraffNode child : ws.getChildren()) {
+                        if (child instanceof Project existingProj && existingProj != project) {
+                            if (existingProj.getAWTColor().equals(selectedColor)) {
+                                colorUsed = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (colorUsed) {
+                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(
+                            "Ova boja je već iskorišćena za drugi projekat.",
+                            TipPoruke.GRESKA
+                    );
+                    return;
+                }
+                project.setR(r);
+                project.setG(g);
+                project.setB(b);
+                MainFrame.getInstance().updateProjectTabsColor(project);
+                color.dispose();
+            } catch (NumberFormatException e) {
+                ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Unesite validne vrednosti za RGB.", TipPoruke.GRESKA);
+            }
+        });
+        color.add(bojaRGBPanel, BorderLayout.NORTH);
+        color.add(rgbPanel, BorderLayout.CENTER);
+        color.add(panelBtn, BorderLayout.SOUTH);
+        color.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        color.setVisible(true);
+    }
 
     public static void expandAllNodes(JTree tree) {
         int i = 0;
@@ -197,6 +277,12 @@ public class GraffTreeImpl implements GraffTree {
         if (parent instanceof Project proj) {
             if (node instanceof Presentation pres) {
                 proj.removeChild(pres);
+
+                MainFrame frame = MainFrame.getInstance();
+                int index = frame.getTabbedPane().indexOfTab(pres.getNaziv());
+                if (index != -1) {
+                    frame.getTabbedPane().remove(index);
+                }
             } else if (node instanceof Slide slide) {
                 proj.removeChild(slide);
             }

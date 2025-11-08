@@ -1,11 +1,11 @@
 package raf.graffito.dsw.model.decorator;
 
+import lombok.Getter;
+
+@Getter
 public class ColorG extends ColorDecorator{
 
-    private int green;
-
-    public ColorG(GraffColor decoratedColor, int green) {
+    public ColorG(GraffColor decoratedColor) {
         super(decoratedColor);
-        this.green=green;
     }
 }
