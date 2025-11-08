@@ -18,15 +18,4 @@ public abstract class GraffNode {
     }
 
     public abstract GraffNode findByName(String name);
-
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof GraffNode node)) return false;
-        return Objects.equals(name, node.name);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(name);
-    }
 }

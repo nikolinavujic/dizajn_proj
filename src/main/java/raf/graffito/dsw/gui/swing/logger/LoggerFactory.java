@@ -5,7 +5,7 @@ import raf.graffito.dsw.gui.swing.message.MessageGenerator;
 public class LoggerFactory {
 
     public Logger kreirajLogger(String tipLogera, MessageGenerator mg) {
-        if(tipLogera == null || mg == null){
+        if (tipLogera == null || mg == null) {
             return null;
         }
 

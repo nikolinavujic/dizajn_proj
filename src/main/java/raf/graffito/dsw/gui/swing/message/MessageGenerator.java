@@ -1,4 +1,5 @@
 package raf.graffito.dsw.gui.swing.message;
+
 import lombok.Getter;
 import lombok.Setter;
 import raf.graffito.dsw.observer.IPublisher;
@@ -11,7 +12,7 @@ import java.util.ArrayList;
 @Getter
 @Setter
 
-public class MessageGenerator implements IPublisher{
+public class MessageGenerator implements IPublisher {
     private String content;
     private TipPoruke type;
     private String timestamp;
@@ -19,26 +20,26 @@ public class MessageGenerator implements IPublisher{
 
     @Override
     public void addSubscriber(ISubscriber sub) {
-        if(sub != null && !subscribers.contains(sub)){
+        if (sub != null && !subscribers.contains(sub)) {
             subscribers.add(sub);
         }
     }
 
     @Override
     public void removeSubscriber(ISubscriber sub) {
-        if(sub != null && subscribers.contains(sub)){
+        if (sub != null && subscribers.contains(sub)) {
             subscribers.remove(sub);
         }
     }
 
     @Override
     public void notifySubscribers() {
-        for(ISubscriber subscriber : subscribers){
+        for (ISubscriber subscriber : subscribers) {
             subscriber.updateState();
         }
     }
 
-    public void generisiPoruku(String content, TipPoruke type){
+    public void generisiPoruku(String content, TipPoruke type) {
         this.content = content;
         this.type = type;
         LocalDateTime datumVreme = LocalDateTime.now();

@@ -32,23 +32,23 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
     }
 
 
-    public Component getTreeCellEditorComponent(JTree arg0, Object arg1, boolean arg2, boolean arg3, boolean arg4, int arg5){
+    public Component getTreeCellEditorComponent(JTree arg0, Object arg1, boolean arg2, boolean arg3, boolean arg4, int arg5) {
         clickedOn = arg1;
         edit = new JTextField(arg1.toString());
         edit.addActionListener(this);
         return edit;
     }
 
-    public boolean isCellEditable(EventObject arg0){
-        if(arg0 instanceof MouseEvent mouseEvent && mouseEvent.getClickCount() == 3){
+    public boolean isCellEditable(EventObject arg0) {
+        if (arg0 instanceof MouseEvent mouseEvent && mouseEvent.getClickCount() == 3) {
             TreePath path = tree.getPathForLocation(mouseEvent.getX(), mouseEvent.getY());
-            if(path == null) return false;
+            if (path == null) return false;
 
             Object node = path.getLastPathComponent();
-            if(node instanceof GraffTreeItem item){
+            if (node instanceof GraffTreeItem item) {
                 GraffNode graffNode = item.getGraffNode();
 
-                if(graffNode instanceof Workspace){
+                if (graffNode instanceof Workspace) {
                     ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.WORKSPACE_CANNOT_BE_RENAMED.toString(), TipPoruke.GRESKA);
                     return false;
                 }
@@ -58,43 +58,41 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
         return false;
     }
 
-    public void actionPerformed(ActionEvent e){
-        if(!(clickedOn instanceof GraffTreeItem item)){
+    public void actionPerformed(ActionEvent e) {
+        if (!(clickedOn instanceof GraffTreeItem item)) {
             return;
         }
         GraffNode node = item.getGraffNode();
         String novoIme = e.getActionCommand();
-        if(novoIme.isEmpty()){
+        if (novoIme.isEmpty()) {
             ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.NAME_CANNOT_BE_EMPTY.toString(), TipPoruke.GRESKA);
             return;
         }
 
-        if(node instanceof Presentation pres){
+        if (node instanceof Presentation pres) {
             pres.setNaziv(novoIme);
-        }
-        else if(node instanceof Project proj){
+        } else if (node instanceof Project proj) {
             proj.setTitle(novoIme);
-        }
-        else{
+        } else {
             node.setName(novoIme);
         }
         DefaultTreeModel model = (DefaultTreeModel) tree.getModel();
         model.nodeChanged(item);
     }
 
-    public void renameNode(GraffTreeItem treeItem){
-        if(treeItem == null){
+    public void renameNode(GraffTreeItem treeItem) {
+        if (treeItem == null) {
             ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.NODE_NOT_SELECTED.toString(), TipPoruke.GRESKA);
             return;
         }
 
         GraffNode node = treeItem.getGraffNode();
 
-        if(node instanceof Workspace){
+        if (node instanceof Workspace) {
             ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.WORKSPACE_CANNOT_BE_RENAMED.toString(), TipPoruke.GRESKA);
             return;
         }
-        if(node instanceof Presentation || node instanceof Slide) {
+        if (node instanceof Presentation || node instanceof Slide) {
             JDialog izmena = new JDialog(MainFrame.getInstance(), "Preimenovanje", true);
             izmena.setLayout(new BoxLayout(izmena.getContentPane(), BoxLayout.Y_AXIS));
             izmena.setSize(300, 120);
@@ -121,10 +119,9 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
                         }
                     }
                 }
-                if(node instanceof Presentation pres){
+                if (node instanceof Presentation pres) {
                     pres.setNaziv(novoIme);
-                }
-                else {
+                } else {
                     node.setName(novoIme);
                 }
 
@@ -137,8 +134,7 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
             izmena.add(textField);
             izmena.add(panelBtn);
             izmena.setVisible(true);
-        }
-        else if(node instanceof Project) {
+        } else if (node instanceof Project) {
             JDialog izmena = new JDialog(MainFrame.getInstance(), "Preimenovanje", true);
             izmena.setLayout(new BoxLayout(izmena.getContentPane(), BoxLayout.Y_AXIS));
             izmena.setSize(300, 200);

@@ -15,7 +15,7 @@ public class ActionManager {
         init();
     }
 
-    public void init(){
+    public void init() {
         exitAction = new ExitAction();
         aboutUs = new AboutUs();
         newNodeAction = new NewNodeAction();

@@ -118,7 +118,7 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
         notifySubscribers();
     }
 
-    public void setAuthor(String author){
+    public void setAuthor(String author) {
         this.author = author;
         notifySubscribers();
     }
@@ -135,7 +135,7 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
 
     @Override
     public void notifySubscribers() {
-        for(ISubscriber sub : subscribers){
+        for (ISubscriber sub : subscribers) {
             sub.updateState();
         }
     }

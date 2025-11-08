@@ -64,6 +64,10 @@ public class GraffTreeImpl implements GraffTree {
         graffTreeView.setEditable(true);
         graffTreeView.setCellEditor(new GraffTreeCellEditor(graffTreeView, new DefaultTreeCellRenderer()));
 
+        graffTreeView.setDragEnabled(true);
+        graffTreeView.setDropMode(DropMode.INSERT);
+        graffTreeView.setTransferHandler(new GraffTreeTransferHandler());
+
         graffTreeView.setToggleClickCount(0);
 
         graffTreeView.addMouseListener(new MouseAdapter() {
@@ -99,7 +103,6 @@ public class GraffTreeImpl implements GraffTree {
         return graffTreeView;
     }
 
-    @Override
     public void addChild(GraffTreeItem parent) {
         GraffNode node = parent.getGraffNode();
 
@@ -125,22 +128,10 @@ public class GraffTreeImpl implements GraffTree {
         JButton btnSlajd = new JButton("Slide");
 
         btnPrezentacija.addActionListener(e -> {
-            Project project = null;
-            Presentation presentation = null;
             if (node instanceof Workspace ws) {
-                project = (Project) createChild(ws, "Project");
-                ws.addChild(project);
-
-                presentation = (Presentation) createChild(project, "Presentation");
-                project.addChild(presentation);
-
-                GraffTreeItem projectItem = new GraffTreeItem(project);
-                projectItem.add(new GraffTreeItem(presentation));
-                parent.add(projectItem);
-
-                openColorDialog(project);
+                openColorDialog(ws, parent, "Presentation");
             } else if (node instanceof Project pr) {
-                presentation = (Presentation) createChild(node, "Presentation");
+                Presentation presentation = (Presentation) createChild(node, "Presentation");
                 pr.addChild(presentation);
                 parent.add(new GraffTreeItem(presentation));
 
@@ -156,23 +147,12 @@ public class GraffTreeImpl implements GraffTree {
 
         btnSlajd.addActionListener(e -> {
             if (node instanceof Workspace ws) {
-                Project project = (Project) createChild(ws, "Project");
-                ws.addChild(project);
-
-                Slide slide = (Slide) createChild(project, "Slide");
-                project.addChild(slide);
-
-                GraffTreeItem projectItem = new GraffTreeItem(project);
-                projectItem.add(new GraffTreeItem(slide));
-                parent.add(projectItem);
-
-                openColorDialog(project);
+                openColorDialog(ws, parent, "Slide");
             } else if (node instanceof Project pr) {
                 Slide slide = (Slide) createChild(node, "Slide");
                 pr.addChild(slide);
                 parent.add(new GraffTreeItem(slide));
             }
-
             expandAndRefresh(parent);
             izbor.dispose();
         });
@@ -184,23 +164,24 @@ public class GraffTreeImpl implements GraffTree {
         expandAllNodes(graffTreeView);
     }
 
-    public void openColorDialog(Project project) {
+    public void openColorDialog(Workspace ws, GraffTreeItem parent, String type) {
         JDialog color = new JDialog(MainFrame.getInstance(), "Odaberi boju", true);
         color.setLayout(new BorderLayout());
         color.setSize(350, 150);
         color.setLocationRelativeTo(MainFrame.getInstance());
+
         JLabel lblBoja = new JLabel("Boja (RGB):");
         JPanel bojaRGBPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         bojaRGBPanel.add(lblBoja);
         JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         inputPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         JPanel rgbPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 5));
-        JLabel lblR = new JLabel("R");
         JTextField txtR = new JTextField(4);
-        JLabel lblG = new JLabel("G");
         JTextField txtG = new JTextField(4);
-        JLabel lblB = new JLabel("B");
         JTextField txtB = new JTextField(4);
+        JLabel lblR = new JLabel("R");
+        JLabel lblG = new JLabel("G");
+        JLabel lblB = new JLabel("B");
         rgbPanel.add(lblR);
         rgbPanel.add(txtR);
         rgbPanel.add(lblG);
@@ -210,37 +191,51 @@ public class GraffTreeImpl implements GraffTree {
         JButton btnOk = new JButton("OK");
         JPanel panelBtn = new JPanel(new FlowLayout(FlowLayout.CENTER));
         panelBtn.add(btnOk);
+
         btnOk.addActionListener(e1 -> {
-            try{
+            try {
                 int r = Integer.parseInt(txtR.getText().trim());
                 int g = Integer.parseInt(txtG.getText().trim());
                 int b = Integer.parseInt(txtB.getText().trim());
-                if(r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255){
+                if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255) {
                     ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("RGB mora biti u opsegu 0-255.", TipPoruke.GRESKA);
                     return;
                 }
                 Color selectedColor = new Color(r, g, b);
+                Project project = (Project) createChild(ws, "Project");
+                ws.addChild(project);
+                project.setR(r);
+                project.setG(g);
+                project.setB(b);
                 boolean colorUsed = false;
-                if (project.getParent() instanceof Workspace ws) {
-                    for (GraffNode child : ws.getChildren()) {
-                        if (child instanceof Project existingProj && existingProj != project) {
-                            if (existingProj.getAWTColor().equals(selectedColor)) {
-                                colorUsed = true;
-                                break;
-                            }
+                for (GraffNode child : ws.getChildren()) {
+                    if (child instanceof Project existingProj && existingProj != project) {
+                        if (existingProj.getAWTColor().equals(selectedColor)) {
+                            colorUsed = true;
+                            break;
                         }
                     }
                 }
                 if (colorUsed) {
                     ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(
-                            "Ova boja je već iskorišćena za drugi projekat.",
+                            TipErrora.COLOR_ALREADY_USED.toString(),
                             TipPoruke.GRESKA
                     );
                     return;
                 }
-                project.setR(r);
-                project.setG(g);
-                project.setB(b);
+                if (type.equals("Presentation")) {
+                    Presentation pres = (Presentation) createChild(project, "Presentation");
+                    project.addChild(pres);
+                    GraffTreeItem projectItem = new GraffTreeItem(project);
+                    projectItem.add(new GraffTreeItem(pres));
+                    parent.add(projectItem);
+                } else if (type.equals("Slide")) {
+                    Slide slide = (Slide) createChild(project, "Slide");
+                    project.addChild(slide);
+                    GraffTreeItem projectItem = new GraffTreeItem(project);
+                    projectItem.add(new GraffTreeItem(slide));
+                    parent.add(projectItem);
+                }
                 MainFrame.getInstance().updateProjectTabsColor(project);
                 color.dispose();
             } catch (NumberFormatException e) {

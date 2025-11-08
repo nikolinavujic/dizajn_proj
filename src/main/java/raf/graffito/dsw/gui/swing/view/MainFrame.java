@@ -18,7 +18,6 @@ import java.awt.*;
 @Getter
 public class MainFrame extends JFrame implements ISubscriber {
 
-    // Buduća polja za sve komponente view-a na glavnom prozoru
     private MessageGenerator mg;
     private ActionManager actionManager;
     private GraffTree graffTree;
@@ -44,20 +43,20 @@ public class MainFrame extends JFrame implements ISubscriber {
     }
 
     private void initialize() {
-        Toolkit kit = Toolkit.getDefaultToolkit(); // Toolkit omogućava interakciju sa platformom
-        Dimension screenSize = kit.getScreenSize(); // Veličina ekrana
+        Toolkit kit = Toolkit.getDefaultToolkit();
+        Dimension screenSize = kit.getScreenSize();
         int screenHeight = screenSize.height;
         int screenWidth = screenSize.width;
-        setSize(screenWidth * 4/5, screenHeight * 4/5);
-        setLocationRelativeTo(null); // Centriranje prozora na ekranu
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Zatvaranje aplikacije pri zatvaranju prozora
-        setTitle("Graffito"); // Naslov prozora
+        setSize(screenWidth * 4 / 5, screenHeight * 4 / 5);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setTitle("Graffito");
 
-        MyMenuBar menu = new MyMenuBar(actionManager); // Kreiranje menija
-        setJMenuBar(menu); // Postavljanje menija na prozor
+        MyMenuBar menu = new MyMenuBar(actionManager);
+        setJMenuBar(menu);
 
-        MyToolBar toolBar = new MyToolBar(this); // Kreiranje toolbar-a
-        add(toolBar, BorderLayout.NORTH); // Postavljanje toolbar-a na vrh prozora
+        MyToolBar toolBar = new MyToolBar(this);
+        add(toolBar, BorderLayout.NORTH);
 
         JPanel lp = new JPanel(new BorderLayout());
         JTree workspaceTree = graffTree.generateTree(ApplicationFramework.getInstance().getGraffRepository().getWorkspace());
@@ -70,7 +69,7 @@ public class MainFrame extends JFrame implements ISubscriber {
         tabbedPane = new JTabbedPane();
         tabbedPane.addChangeListener(e -> {
             Component comp = tabbedPane.getSelectedComponent();
-            if(comp instanceof PresentationView pv){
+            if (comp instanceof PresentationView pv) {
                 currPresentation = pv.getPresentation();
                 updateDpPanel(currPresentation);
             }
@@ -100,9 +99,9 @@ public class MainFrame extends JFrame implements ISubscriber {
     }
 
     public void addPresentationTabs(Presentation presentation) {
-        for(int i = 0; i < tabbedPane.getTabCount(); i++){
+        for (int i = 0; i < tabbedPane.getTabCount(); i++) {
             Component comp = tabbedPane.getComponentAt(i);
-            if(comp instanceof PresentationView pv && pv.getPresentation() == presentation) {
+            if (comp instanceof PresentationView pv && pv.getPresentation() == presentation) {
                 tabbedPane.setSelectedComponent(pv);
                 currPresentation = presentation;
                 updateDpPanel(presentation);
@@ -111,7 +110,7 @@ public class MainFrame extends JFrame implements ISubscriber {
         }
         PresentationView presentationView = new PresentationView(presentation, tabbedPane);
         tabbedPane.addTab(presentation.getNaziv(), presentationView);
-        if(presentation.getParent() instanceof Project proj){
+        if (presentation.getParent() instanceof Project proj) {
             Color tabColor = proj.getAWTColor();
             int newTabIndex = tabbedPane.getTabCount() - 1;
             tabbedPane.setBackgroundAt(newTabIndex, tabColor);
@@ -123,9 +122,9 @@ public class MainFrame extends JFrame implements ISubscriber {
 
     public void updateDpPanel(Presentation presentation) {
         lblPrez.setText(" - Presentation: " + presentation.getNaziv());
-        if(presentation != null && presentation.getParent() instanceof Project proj){
+        if (presentation != null && presentation.getParent() instanceof Project proj) {
             lblProj.setText(" - Project: " + proj.getTitle());
-            lblAuthor.setText(" - Author: "+ proj.getAuthor());
+            lblAuthor.setText(" - Author: " + proj.getAuthor());
         }
     }
 
@@ -141,18 +140,17 @@ public class MainFrame extends JFrame implements ISubscriber {
         }
     }
 
-    public void setMg(MessageGenerator mg){
+    public void setMg(MessageGenerator mg) {
         this.mg = mg;
         mg.addSubscriber(this);
     }
 
     @Override
     public void updateState() {
-        if(mg == null) return;
-        if(mg.getType() == TipPoruke.GRESKA){
+        if (mg == null) return;
+        if (mg.getType() == TipPoruke.GRESKA) {
             JOptionPane.showMessageDialog(this, mg.getContent(), String.valueOf(mg.getType()), JOptionPane.ERROR_MESSAGE);
-        }
-        else if(mg.getType() == TipPoruke.OBAVESTENJE){
+        } else if (mg.getType() == TipPoruke.OBAVESTENJE) {
             JOptionPane.showMessageDialog(this, mg.getContent(), String.valueOf(mg.getType()), JOptionPane.INFORMATION_MESSAGE);
         }
     }
