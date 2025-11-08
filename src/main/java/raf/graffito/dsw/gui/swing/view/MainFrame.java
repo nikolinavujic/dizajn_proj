@@ -17,7 +17,6 @@ import java.awt.*;
 
 @Getter
 public class MainFrame extends JFrame implements ISubscriber {
-
     private MessageGenerator mg;
     private ActionManager actionManager;
     private GraffTree graffTree;
