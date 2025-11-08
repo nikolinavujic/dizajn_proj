@@ -10,7 +10,7 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
-public class NewNodeAction extends AbstractGraffAction{
+public class NewNodeAction extends AbstractGraffAction {
     private static final String ICON_PATH = "/images/plus.png";
     private static final String ACTION_NAME = "New Node";
 
@@ -24,7 +24,7 @@ public class NewNodeAction extends AbstractGraffAction{
     @Override
     public void actionPerformed(ActionEvent e) {
         GraffTreeItem selektovaniCvor = MainFrame.getInstance().getGraffTree().getSelectedNode();
-        if(selektovaniCvor == null){
+        if (selektovaniCvor == null) {
             ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.NODE_NOT_SELECTED.toString(), TipPoruke.GRESKA);
             return;
         }

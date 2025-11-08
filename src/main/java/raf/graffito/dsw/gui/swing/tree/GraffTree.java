@@ -7,8 +7,12 @@ import raf.graffito.dsw.model.structures.Workspace;
 
 public interface GraffTree {
     GraffTreeView getGraffTreeView();
+
     GraffTreeView generateTree(Workspace workspace);
+
     void addChild(GraffTreeItem parent);
+
     void deleteChild(GraffTreeItem child);
+
     GraffTreeItem getSelectedNode();
 }

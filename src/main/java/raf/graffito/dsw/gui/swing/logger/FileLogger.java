@@ -16,11 +16,12 @@ public class FileLogger implements Logger {
     @Override
     public void updateState() {
         String msg = "[" + mg.getType() + "]" + "[" + mg.getTimestamp() + "]" + mg.getContent();
-        try(BufferedWriter bw = new BufferedWriter(new FileWriter("src/main/resources/log.txt", true))){
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter("src/main/resources/log.txt", true))) {
             bw.write(msg);
             bw.newLine();
         } catch (Exception e) {
-            System.out.println("Doslo je do greske pri upisu: " + e.getMessage());;
+            System.out.println("Doslo je do greske pri upisu: " + e.getMessage());
+            ;
         }
     }
 }

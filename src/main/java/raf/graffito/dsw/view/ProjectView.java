@@ -26,11 +26,11 @@ public class ProjectView extends JPanel implements ISubscriber {
     public void updateState() {
         SwingUtilities.invokeLater(() -> {
             MainFrame frame = MainFrame.getInstance();
-            for(int i = 0; i < frame.getTabbedPane().getTabCount(); i++){
+            for (int i = 0; i < frame.getTabbedPane().getTabCount(); i++) {
                 Component comp = frame.getTabbedPane().getComponentAt(i);
                 if (comp instanceof PresentationView pv) {
                     Presentation pres = pv.getPresentation();
-                    if(pres.getParent() == project) {
+                    if (pres.getParent() == project) {
                         frame.getTabbedPane().setTitleAt(i, pres.getNaziv());
                     }
                 }

@@ -42,7 +42,7 @@ public class SimpleColor implements GraffColor {
 
     @Override
     public void setColorRGB(String colorRGB) {
-        try{
+        try {
             String[] parts = colorRGB.split(",");
             this.r = Integer.parseInt(parts[0].trim());
             this.g = Integer.parseInt(parts[1].trim());

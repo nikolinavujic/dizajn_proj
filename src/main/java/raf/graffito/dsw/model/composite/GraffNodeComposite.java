@@ -13,14 +13,14 @@ public abstract class GraffNodeComposite extends GraffNode {
     }
 
     public void addChild(GraffNode child) {
-        if(child != null && !children.contains(child)){
+        if (child != null && !children.contains(child)) {
             child.setParent(this);
             children.add(child);
         }
     }
 
     public void removeChild(GraffNode child) {
-        if(child != null){
+        if (child != null) {
             children.remove(child);
             child.setParent(null);
         }
@@ -29,12 +29,12 @@ public abstract class GraffNodeComposite extends GraffNode {
 
     @Override
     public GraffNode findByName(String name) {
-        if(name != null && getName().equals(name)){
+        if (name != null && getName().equals(name)) {
             return this;
         }
-        for(GraffNode dete : children){
+        for (GraffNode dete : children) {
             GraffNode pronadjen = dete.findByName(name);
-            if(pronadjen != null) return pronadjen;
+            if (pronadjen != null) return pronadjen;
         }
         return null;
     }

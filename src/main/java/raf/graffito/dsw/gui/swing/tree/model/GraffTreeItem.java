@@ -14,13 +14,13 @@ public class GraffTreeItem extends DefaultMutableTreeNode {
         this.graffNode = graffNode;
     }
 
-    public void setName(String name){
+    public void setName(String name) {
         this.graffNode.setName(name);
     }
 
     @Override
     public String toString() {
-        if(graffNode == null) return "null";
+        if (graffNode == null) return "null";
         return graffNode.getName();
     }
 }

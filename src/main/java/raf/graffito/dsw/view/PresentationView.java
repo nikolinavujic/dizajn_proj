@@ -38,14 +38,14 @@ public class PresentationView extends JPanel implements ISubscriber {
 
             // update naziva taba
             int index = frame.getTabbedPane().indexOfComponent(this);
-            if(index != -1){
+            if (index != -1) {
                 frame.getTabbedPane().setTitleAt(index, presentation.getNaziv());
             }
 
             // update dp panela ako je ovo selektovana prezentacija
-            if(frame.getTabbedPane().getSelectedComponent() == this) {
+            if (frame.getTabbedPane().getSelectedComponent() == this) {
                 frame.getLblPrez().setText(" - Presentation: " + presentation.getNaziv());
-                if(presentation.getParent() instanceof raf.graffito.dsw.model.structures.Project proj){
+                if (presentation.getParent() instanceof raf.graffito.dsw.model.structures.Project proj) {
                     frame.getLblProj().setText(" - Project: " + proj.getTitle());
                     frame.getLblAuthor().setText(" - Author: " + proj.getAuthor());
                 }

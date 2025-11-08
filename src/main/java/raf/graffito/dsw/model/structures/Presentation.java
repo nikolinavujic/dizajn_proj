@@ -68,7 +68,7 @@ public class Presentation extends GraffNodeComposite implements Serializable, IP
 
     @Override
     public void notifySubscribers() {
-        for(ISubscriber sub : subscribers){
+        for (ISubscriber sub : subscribers) {
             sub.updateState();
         }
     }

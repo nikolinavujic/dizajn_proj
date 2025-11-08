@@ -7,5 +7,6 @@ import raf.graffito.dsw.model.structures.Workspace;
 
 public interface GraffRepository {
     Workspace getWorkspace();
+
     GraffNodeFactory getNodeFactory();
 }
