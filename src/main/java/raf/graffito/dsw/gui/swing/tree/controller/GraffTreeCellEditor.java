@@ -68,10 +68,16 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
             ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.NAME_CANNOT_BE_EMPTY.toString(), TipPoruke.GRESKA);
             return;
         }
-        if(node instanceof Project proj){
+
+        if(node instanceof Presentation pres){
+            pres.setNaziv(novoIme);
+        }
+        else if(node instanceof Project proj){
             proj.setTitle(novoIme);
         }
-        node.setName(novoIme);
+        else{
+            node.setName(novoIme);
+        }
         DefaultTreeModel model = (DefaultTreeModel) tree.getModel();
         model.nodeChanged(item);
     }
@@ -115,7 +121,12 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
                         }
                     }
                 }
-                node.setName(novoIme);
+                if(node instanceof Presentation pres){
+                    pres.setNaziv(novoIme);
+                }
+                else {
+                    node.setName(novoIme);
+                }
 
                 DefaultTreeModel model = (DefaultTreeModel) MainFrame.getInstance().getGraffTree().getGraffTreeView().getModel();
                 model.nodeChanged(treeItem);

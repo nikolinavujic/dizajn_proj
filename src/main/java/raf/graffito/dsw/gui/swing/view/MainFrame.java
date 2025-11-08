@@ -7,21 +7,13 @@ import raf.graffito.dsw.gui.swing.tree.GraffTree;
 import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
 import raf.graffito.dsw.gui.swing.message.MessageGenerator;
 import raf.graffito.dsw.gui.swing.message.TipPoruke;
-import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
-import raf.graffito.dsw.model.structures.Workspace;
 import raf.graffito.dsw.observer.ISubscriber;
 import raf.graffito.dsw.view.PresentationView;
-import raf.graffito.dsw.view.ProjectView;
 
 import javax.swing.*;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.DefaultTreeModel;
-import javax.swing.tree.TreePath;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
 @Getter
 public class MainFrame extends JFrame implements ISubscriber {
@@ -32,6 +24,10 @@ public class MainFrame extends JFrame implements ISubscriber {
     private GraffTree graffTree;
     private JTabbedPane tabbedPane;
     private JPanel dp;
+    private JLabel lblPrez;
+    private JLabel lblProj;
+    private JLabel lblAuthor;
+    private Presentation currPresentation;
     private static MainFrame instance;
 
     private MainFrame() {
@@ -52,7 +48,7 @@ public class MainFrame extends JFrame implements ISubscriber {
         Dimension screenSize = kit.getScreenSize(); // Veličina ekrana
         int screenHeight = screenSize.height;
         int screenWidth = screenSize.width;
-        setSize(screenWidth / 2, screenHeight / 2);
+        setSize(screenWidth * 4/5, screenHeight * 4/5);
         setLocationRelativeTo(null); // Centriranje prozora na ekranu
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Zatvaranje aplikacije pri zatvaranju prozora
         setTitle("Graffito"); // Naslov prozora
@@ -72,17 +68,24 @@ public class MainFrame extends JFrame implements ISubscriber {
         workspaceTree.setToggleClickCount(0);
 
         tabbedPane = new JTabbedPane();
+        tabbedPane.addChangeListener(e -> {
+            Component comp = tabbedPane.getSelectedComponent();
+            if(comp instanceof PresentationView pv){
+                currPresentation = pv.getPresentation();
+                updateDpPanel(currPresentation);
+            }
+        });
 
         dp = new JPanel(new BorderLayout());
-        JPanel infoPanel = new JPanel(new GridLayout(3, 1));
-        JLabel lblPresentation = new JLabel(" - pres: ");
-        JLabel lblProject = new JLabel(" - proj: ");
-        JLabel lblAuthor = new JLabel(" - author: ");
-        infoPanel.add(lblPresentation);
-        infoPanel.add(lblProject);
+        JPanel infoPanel = new JPanel(new GridLayout(3, 1, 5, 5));
+        lblPrez = new JLabel(" - Presentation: ");
+        lblProj = new JLabel(" - Project: ");
+        lblAuthor = new JLabel(" - Author: ");
+        infoPanel.add(lblPrez);
+        infoPanel.add(lblProj);
         infoPanel.add(lblAuthor);
         dp.add(infoPanel, BorderLayout.NORTH);
-        dp.setPreferredSize(new Dimension(140, getHeight()));
+        dp.setPreferredSize(new Dimension(250, getHeight()));
 
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabbedPane, dp);
         splitPane.setDividerLocation(0.85);
@@ -97,33 +100,45 @@ public class MainFrame extends JFrame implements ISubscriber {
     }
 
     public void addPresentationTabs(Presentation presentation) {
-        String name = presentation.getNaziv();
         for(int i = 0; i < tabbedPane.getTabCount(); i++){
-            if(tabbedPane.getTitleAt(i).equals(name)){
-                tabbedPane.setSelectedIndex(i);
+            Component comp = tabbedPane.getComponentAt(i);
+            if(comp instanceof PresentationView pv && pv.getPresentation() == presentation) {
+                tabbedPane.setSelectedComponent(pv);
+                currPresentation = presentation;
+                updateDpPanel(presentation);
                 return;
             }
         }
         PresentationView presentationView = new PresentationView(presentation, tabbedPane);
-        tabbedPane.addTab(name, presentationView);
+        tabbedPane.addTab(presentation.getNaziv(), presentationView);
+        if(presentation.getParent() instanceof Project proj){
+            Color tabColor = proj.getAWTColor();
+            int newTabIndex = tabbedPane.getTabCount() - 1;
+            tabbedPane.setBackgroundAt(newTabIndex, tabColor);
+        }
         tabbedPane.setSelectedComponent(presentationView);
-        System.out.println("Otvoren tab BLEEEEE" + name);
+        presentationView.updateState();
+        currPresentation = presentation;
     }
 
-    public Presentation getCurrentPresentationProject(Project project){
-        for(int i = 0; i < tabbedPane.getTabCount(); i++){
+    public void updateDpPanel(Presentation presentation) {
+        lblPrez.setText(" - Presentation: " + presentation.getNaziv());
+        if(presentation != null && presentation.getParent() instanceof Project proj){
+            lblProj.setText(" - Project: " + proj.getTitle());
+            lblAuthor.setText(" - Author: "+ proj.getAuthor());
+        }
+    }
+
+    public void updateProjectTabsColor(Project project) {
+        Color newColor = project.getAWTColor();
+        for (int i = 0; i < tabbedPane.getTabCount(); i++) {
             Component comp = tabbedPane.getComponentAt(i);
-            if(comp instanceof PresentationView pv){
-                if(pv.getPresentation().getParent() == project){
-                    return pv.getPresentation();
+            if (comp instanceof PresentationView pv) {
+                if (pv.getPresentation().getParent() == project) {
+                    tabbedPane.setBackgroundAt(i, newColor);
                 }
             }
         }
-        return null;
-    }
-
-    public JPanel getDp() {
-        return dp;
     }
 
     public void setMg(MessageGenerator mg){

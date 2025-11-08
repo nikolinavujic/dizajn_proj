@@ -1,5 +1,7 @@
 package raf.graffito.dsw.view;
 
+import raf.graffito.dsw.gui.swing.view.MainFrame;
+import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.observer.ISubscriber;
@@ -9,31 +11,36 @@ import java.awt.*;
 
 public class ProjectView extends JPanel implements ISubscriber {
     private final Project project;
-    private Presentation currPresentation;
-    private JLabel lblNaziv;
-    private JLabel lblTitle;
-    private JLabel lblAuthor;
 
-    public ProjectView(Project project, Presentation currPresentation) {
+    public ProjectView(Project project) {
         this.project = project;
-        this.currPresentation = currPresentation;
         project.addSubscriber(this);
-
-        setLayout(new GridLayout(3, 1));
-        lblNaziv = new JLabel(" - pres: " + (currPresentation != null ? currPresentation.getNaziv() : "-"));
-        lblTitle = new JLabel(" - title: " + project.getTitle());
-        lblAuthor = new JLabel(" - author: " + project.getAuthor());
-        add(lblNaziv);
-        add(lblTitle);
-        add(lblAuthor);
+        for (GraffNode child : project.getChildren()) {
+            if (child instanceof Presentation pres) {
+                pres.addSubscriber(new PresentationView(pres, MainFrame.getInstance().getTabbedPane()));
+            }
+        }
     }
 
     @Override
     public void updateState() {
         SwingUtilities.invokeLater(() -> {
-            lblNaziv.setText(" - pres: " + (currPresentation != null ? currPresentation.getNaziv() : "-"));
-            lblTitle.setText(" - title: " + project.getTitle());
-            lblAuthor.setText(" - author: " + project.getAuthor());;
+            MainFrame frame = MainFrame.getInstance();
+            for(int i = 0; i < frame.getTabbedPane().getTabCount(); i++){
+                Component comp = frame.getTabbedPane().getComponentAt(i);
+                if (comp instanceof PresentationView pv) {
+                    Presentation pres = pv.getPresentation();
+                    if(pres.getParent() == project) {
+                        frame.getTabbedPane().setTitleAt(i, pres.getNaziv());
+                    }
+                }
+            }
+            Component selComp = frame.getTabbedPane().getSelectedComponent();
+            if (selComp instanceof PresentationView pv && pv.getPresentation().getParent() == project) {
+                frame.getLblPrez().setText(" - Presentation: " + pv.getPresentation().getNaziv());
+                frame.getLblProj().setText(" - Project: " + project.getTitle());
+                frame.getLblAuthor().setText(" - Author: " + project.getAuthor());
+            }
         });
     }
 }
