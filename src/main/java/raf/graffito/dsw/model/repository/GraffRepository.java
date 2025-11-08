@@ -1,12 +1,22 @@
 package raf.graffito.dsw.model.repository;
 
-import raf.graffito.dsw.model.factory.GraffNodeFactory;
-import raf.graffito.dsw.model.structures.Presentation;
-import raf.graffito.dsw.model.structures.Project;
+import lombok.Getter;
+import raf.graffito.dsw.model.factory.PresentationGraffFactory;
+import raf.graffito.dsw.model.factory.ProjectGraffFactory;
+import raf.graffito.dsw.model.factory.SlideGraffFactory;
 import raf.graffito.dsw.model.structures.Workspace;
 
-public interface GraffRepository {
-    Workspace getWorkspace();
+@Getter
+public class GraffRepository {
+    private final Workspace workspace;
+    private final ProjectGraffFactory projectGraffFactory;
+    private final PresentationGraffFactory presentationGraffFactory;
+    private final SlideGraffFactory slideGraffFactory;
 
-    GraffNodeFactory getNodeFactory();
+    public GraffRepository() {
+        workspace = new Workspace("Workspace");
+        projectGraffFactory = new ProjectGraffFactory();
+        presentationGraffFactory = new PresentationGraffFactory();
+        slideGraffFactory = new SlideGraffFactory();
+    }
 }

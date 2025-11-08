@@ -8,8 +8,6 @@ import raf.graffito.dsw.gui.swing.tree.view.GraffTreeView;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.gui.swing.message.TipErrora;
 import raf.graffito.dsw.gui.swing.message.TipPoruke;
-import raf.graffito.dsw.model.composite.GraffNodeComposite;
-import raf.graffito.dsw.model.factory.GraffNodeFactory;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
@@ -17,35 +15,34 @@ import raf.graffito.dsw.model.structures.Workspace;
 import raf.graffito.dsw.view.ProjectView;
 
 import javax.swing.*;
-import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
-import javax.swing.tree.TreePath;
 import java.awt.*;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.Transferable;
-import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.IOException;
 
 public class GraffTreeImpl implements GraffTree {
     private DefaultTreeModel treeModel;
     private GraffTreeView graffTreeView;
-    private GraffNodeFactory nodeFactory;
 
     public GraffTreeImpl() {
         Workspace workspace = ApplicationFramework.getInstance().getGraffRepository().getWorkspace();
         GraffTreeItem root = new GraffTreeItem(workspace);
         this.treeModel = new DefaultTreeModel(root);
-        this.nodeFactory = ApplicationFramework.getInstance().getGraffRepository().getNodeFactory();
     }
 
     public GraffNode createChild(GraffNode parent, String tip) {
-        return nodeFactory.createNode(parent, tip);
+        if (tip.equalsIgnoreCase("Project")) {
+            return ApplicationFramework.getInstance().getGraffRepository().getProjectGraffFactory().createNode(parent);
+        } else if (tip.equalsIgnoreCase("Presentation")) {
+            return ApplicationFramework.getInstance().getGraffRepository().getPresentationGraffFactory().createNode(parent);
+        } else if (tip.equalsIgnoreCase("Slide")) {
+            return ApplicationFramework.getInstance().getGraffRepository().getSlideGraffFactory().createNode(parent);
+        }
+        return null;
     }
 
-    public void expandAndRefresh(GraffTreeItem item) {
+    public void expandAndRefresh() {
         graffTreeView.expandPath(graffTreeView.getSelectionPath());
         SwingUtilities.updateComponentTreeUI(graffTreeView);
     }
@@ -115,7 +112,7 @@ public class GraffTreeImpl implements GraffTree {
             Slide slide = (Slide) createChild(node, "Slide");
             pres.addChild(slide);
             parent.add(new GraffTreeItem(slide));
-            expandAndRefresh(parent);
+            expandAndRefresh();
             return;
         }
 
@@ -141,7 +138,7 @@ public class GraffTreeImpl implements GraffTree {
                     frame.addPresentationTabs(presentation);
                 }
             }
-            expandAndRefresh(parent);
+            expandAndRefresh();
             izbor.dispose();
         });
 
@@ -153,7 +150,7 @@ public class GraffTreeImpl implements GraffTree {
                 pr.addChild(slide);
                 parent.add(new GraffTreeItem(slide));
             }
-            expandAndRefresh(parent);
+            expandAndRefresh();
             izbor.dispose();
         });
 
