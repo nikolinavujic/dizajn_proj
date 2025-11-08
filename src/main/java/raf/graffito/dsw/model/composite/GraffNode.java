@@ -3,8 +3,6 @@ package raf.graffito.dsw.model.composite;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Objects;
-
 @Getter
 @Setter
 

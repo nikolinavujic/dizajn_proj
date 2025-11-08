@@ -8,7 +8,6 @@ import raf.graffito.dsw.gui.swing.tree.view.GraffTreeView;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.gui.swing.message.TipErrora;
 import raf.graffito.dsw.gui.swing.message.TipPoruke;
-import raf.graffito.dsw.model.composite.GraffNodeComposite;
 import raf.graffito.dsw.model.factory.GraffNodeFactory;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
@@ -17,17 +16,11 @@ import raf.graffito.dsw.model.structures.Workspace;
 import raf.graffito.dsw.view.ProjectView;
 
 import javax.swing.*;
-import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
-import javax.swing.tree.TreePath;
 import java.awt.*;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.Transferable;
-import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.IOException;
 
 public class GraffTreeImpl implements GraffTree {
     private DefaultTreeModel treeModel;
