@@ -1,6 +1,7 @@
 package raf.graffito.dsw.gui.swing.view;
 
 import lombok.Getter;
+import lombok.Setter;
 import raf.graffito.dsw.controller.ActionManager;
 import raf.graffito.dsw.core.ApplicationFramework;
 import raf.graffito.dsw.gui.swing.tree.GraffTree;
@@ -16,6 +17,7 @@ import javax.swing.*;
 import java.awt.*;
 
 @Getter
+@Setter
 public class MainFrame extends JFrame implements ISubscriber {
     private MessageGenerator mg;
     private ActionManager actionManager;
@@ -26,7 +28,9 @@ public class MainFrame extends JFrame implements ISubscriber {
     private JLabel lblProj;
     private JLabel lblAuthor;
     private Presentation currPresentation;
+    private Project currProject;
     private static MainFrame instance;
+
 
     private MainFrame() {
         actionManager = new ActionManager();
@@ -82,7 +86,32 @@ public class MainFrame extends JFrame implements ISubscriber {
         infoPanel.add(lblPrez);
         infoPanel.add(lblProj);
         infoPanel.add(lblAuthor);
+        JPanel maliToolbar  = new JPanel();
+        maliToolbar.setLayout(new BoxLayout(maliToolbar, BoxLayout.Y_AXIS));
+        JButton nesto = new JButton("Nesto1");
+        JButton nesto1 = new JButton("nesto2");
+        JButton nesto3 = new JButton("nesto3");
+        JButton nesto4 = new JButton("Nesto1");
+        JButton nesto15 = new JButton("nesto2");
+        JButton nesto31 = new JButton("nesto3");
+        JButton nesto12 = new JButton("Nesto1");
+        JButton nesto14 = new JButton("nesto2");
+        JButton nesto34 = new JButton("nesto3");
+        JButton nesto43 = new JButton("Nesto1");
+        JButton nesto1412 = new JButton("nesto2");
+        JButton nesto312 = new JButton("nesto3");
+        maliToolbar.add(nesto);
+        maliToolbar.add(nesto1);
+        maliToolbar.add(nesto3);
+        maliToolbar.add(nesto4);
+        maliToolbar.add(nesto15);
+        maliToolbar.add(nesto31);
+        maliToolbar.add(nesto12);
+        maliToolbar.add(nesto34);
+        maliToolbar.add(nesto312);
+
         dp.add(infoPanel, BorderLayout.NORTH);
+        dp.add(maliToolbar, BorderLayout.SOUTH);
         dp.setPreferredSize(new Dimension(250, getHeight()));
 
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabbedPane, dp);

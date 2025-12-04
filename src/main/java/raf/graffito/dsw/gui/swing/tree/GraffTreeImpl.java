@@ -13,6 +13,7 @@ import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.model.structures.Workspace;
+import raf.graffito.dsw.view.PresentationView;
 import raf.graffito.dsw.view.ProjectView;
 
 import javax.swing.*;
@@ -94,6 +95,34 @@ public class GraffTreeImpl implements GraffTree {
                                 }
                             }
                         }
+                        if (gn instanceof Slide sl) {
+                            MainFrame frame1 = MainFrame.getInstance();
+                            JTabbedPane tabs = frame1.getTabbedPane();
+                            Presentation parentPres = (Presentation) sl.getParent();
+                            Project parentProj = (Project) parentPres.getParent();
+                            Project curr = frame.getCurrProject();
+                            if (curr != parentProj) {
+                                tabs.removeAll();
+                                ProjectView projView = new ProjectView(parentProj);
+                                parentProj.addSubscriber(projView);
+                                for (GraffNode child : parentProj.getChildren()) {
+                                    if (child instanceof Presentation p) {
+                                        frame.addPresentationTabs(p);
+                                    }
+                                }
+                                frame.setCurrProject(parentProj);
+                            }
+
+                            for (int i = 0; i < tabs.getTabCount(); i++) {
+                                Component c = tabs.getComponentAt(i);
+                                if (c instanceof PresentationView pv && pv.getPresentation() == parentPres) {
+                                    tabs.setSelectedIndex(i);
+                                    pv.showSlide(sl);
+                                    break;
+                                }
+                            }
+                        }
+
                     }
                 }
             }
@@ -196,8 +225,7 @@ public class GraffTreeImpl implements GraffTree {
                 int g = Integer.parseInt(txtG.getText().trim());
                 int b = Integer.parseInt(txtB.getText().trim());
                 if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255) {
-                    ApplicationFramework.getInstance().getMessageGenerator()
-                            .generisiPoruku("RGB mora biti u opsegu 0-255.", TipPoruke.GRESKA);
+                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("RGB mora biti u opsegu 0-255.", TipPoruke.GRESKA);
                     return;
                 }
                 Color selectedColor = new Color(r, g, b);
@@ -218,10 +246,7 @@ public class GraffTreeImpl implements GraffTree {
                     }
                 }
                 if (colorUsed) {
-                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(
-                            TipErrora.COLOR_ALREADY_USED.toString(),
-                            TipPoruke.GRESKA
-                    );
+                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.COLOR_ALREADY_USED.toString(), TipPoruke.GRESKA);
                     return;
                 }
                 if (type.equals("Presentation")) {
@@ -240,8 +265,7 @@ public class GraffTreeImpl implements GraffTree {
                 MainFrame.getInstance().updateProjectTabsColor(project);
                 color.dispose();
             } catch (NumberFormatException e) {
-                ApplicationFramework.getInstance().getMessageGenerator()
-                        .generisiPoruku("Unesite validne vrednosti za RGB.", TipPoruke.GRESKA);
+                ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Unesite validne vrednosti za RGB.", TipPoruke.GRESKA);
             }
         });
 
