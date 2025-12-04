@@ -3,6 +3,7 @@ package raf.graffito.dsw.view;
 import lombok.Getter;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.structures.Presentation;
+import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.observer.ISubscriber;
 
 import javax.swing.*;
@@ -25,10 +26,18 @@ public class PresentationView extends JPanel implements ISubscriber {
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         add(scrollPane, BorderLayout.CENTER);
-        loadSlides();
     }
 
-    private void loadSlides() {
+    public void showSlide(Slide slide) {
+        slidesPanel.removeAll();
+
+        SlideView sv = new SlideView(slide);
+        slide.addSubscriber(sv);
+
+        slidesPanel.add(sv);
+        slidesPanel.revalidate();
+        slidesPanel.repaint();
+        //System.out.println("Promenjen slajd");
     }
 
     @Override

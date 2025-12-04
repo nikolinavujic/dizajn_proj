@@ -17,7 +17,7 @@ public class ChangeNameAction extends AbstractGraffAction {
     private static final String ACTION_NAME = "Rename Node";
 
     public ChangeNameAction() {
-        putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_N, ActionEvent.CTRL_MASK));
+        putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_R, ActionEvent.CTRL_MASK));
         putValue(SMALL_ICON, loadIcon(ICON_PATH));
         putValue(NAME, ACTION_NAME);
         putValue(SHORT_DESCRIPTION, ACTION_NAME);
