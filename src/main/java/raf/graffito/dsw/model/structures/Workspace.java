@@ -19,27 +19,21 @@ public class Workspace extends GraffNodeComposite implements Serializable {
     @Override
     public void addChild(GraffNode child) {
         if (!(child instanceof Project project)) return;
-        while (true) {
-            String newName = "Project " + nextProjectNum;
-            if (!existsChildByName(newName)) {
-                project.setTitle(newName);
-                project.setName(newName);
-                project.setParent(this);
-                super.addChild(project);
-                nextProjectNum++;
-                break;
-            }
+        String base = "Project ";
+        String newName = base + nextProjectNum;
+        while (findByName(newName) != null) {
             nextProjectNum++;
+            newName = base + nextProjectNum;
         }
+        project.setTitle(newName);
+        project.setParent(this);
+        super.addChild(project);
+        nextProjectNum++;
     }
 
     @Override
     public void removeChild(GraffNode child) {
         super.removeChild(child);
         if (getChildren().isEmpty()) nextProjectNum = 1;
-    }
-
-    private boolean existsChildByName(String title) {
-        return getChildren().stream().anyMatch(c -> c.getName().equalsIgnoreCase(title));
     }
 }

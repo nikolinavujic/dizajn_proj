@@ -38,44 +38,39 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
         super(parent, title);
         this.title = title;
         this.author = author;
-
-        GraffColor base = new SimpleColor();
-        base = new ColorR(base);
-        base = new ColorG(base);
-        base = new ColorB(base);
+        GraffColor base = new SimpleColor(0,0,0);
+        base = new ColorR(base, 255);
+        base = new ColorG(base, 255);
+        base = new ColorB(base, 255);
         this.graffColor = base;
     }
 
     @Override
     public void addChild(GraffNode child) {
-        if (child instanceof Presentation presentation) {
-            while (true) {
-                String newName = "Presentation " + nextPresentationNum;
-                if (!existsChildByName(newName)) {
-                    presentation.setNaziv(newName);
-                    presentation.setName(newName);
-                    presentation.setParent(this);
-                    super.addChild(presentation);
-                    nextPresentationNum++;
-                    number += presentation.getChildren().size();
-                    break;
-                }
+        if (child instanceof Presentation pres) {
+            String base = "Presentation ";
+            String newName = base + nextPresentationNum;
+            while (findByName(newName) != null) {
                 nextPresentationNum++;
+                newName = base + nextPresentationNum;
             }
+            pres.setNaziv(newName);
+            pres.setParent(this);
+            super.addChild(pres);
+            nextPresentationNum++;
+            notifySubscribers();
         } else if (child instanceof Slide slide) {
-            while (true) {
-                String newName = "Slide " + nextSlideNum;
-                if (!existsChildByName(newName)) {
-                    slide.setNaziv(newName);
-                    slide.setName(newName);
-                    slide.setParent(this);
-                    super.addChild(slide);
-                    nextSlideNum++;
-                    number++;
-                    break;
-                }
+            String base = "Slide ";
+            String name = base + nextSlideNum;
+            while (findByName(name) != null) {
                 nextSlideNum++;
+                name = base + nextSlideNum;
             }
+            slide.setNaziv(name);
+            slide.setParent(this);
+            super.addChild(slide);
+            nextSlideNum++;
+            notifySubscribers();
         }
     }
 
@@ -96,10 +91,6 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
             });
             ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Projekat je obrisan jer nema vise sadrzaja!", TipPoruke.OBAVESTENJE);
         }
-    }
-
-    private boolean existsChildByName(String naziv) {
-        return getChildren().stream().anyMatch(c -> c.getName().equalsIgnoreCase(naziv));
     }
 
     private GraffTreeItem findTreeItem(GraffTreeItem root, Project project) {

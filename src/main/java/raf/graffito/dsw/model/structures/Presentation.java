@@ -27,27 +27,22 @@ public class Presentation extends GraffNodeComposite implements Serializable, IP
     @Override
     public void addChild(GraffNode child) {
         if (!(child instanceof Slide slide)) return;
-        while (true) {
-            String newName = "Slide " + nextSlideNum;
-            if (!existsChildByName(newName)) {
-                slide.setNaziv(newName);
-                slide.setName(newName);
-                slide.setParent(this);
-                super.addChild(slide);
-                nextSlideNum++;
-                break;
-            }
+        String base = "Slide ";
+        String newName = base + nextSlideNum;
+        while (findByName(newName) != null) {
             nextSlideNum++;
+            newName = base + nextSlideNum;
         }
+        slide.setNaziv(newName);
+        slide.setParent(this);
+        super.addChild(slide);
+        nextSlideNum++;
+        notifySubscribers();
     }
 
     @Override
     public void removeChild(GraffNode child) {
         super.removeChild(child);
-    }
-
-    private boolean existsChildByName(String naziv) {
-        return getChildren().stream().anyMatch(c -> c.getName().equalsIgnoreCase(naziv));
     }
 
     public void setNaziv(String naziv) {

@@ -4,49 +4,45 @@ import lombok.Getter;
 
 @Getter
 public abstract class ColorDecorator implements GraffColor {
-    private GraffColor decoratedColor;
+    protected GraffColor base;
 
-    public ColorDecorator(GraffColor decoratedColor) {
-        this.decoratedColor = decoratedColor;
-    }
-
-    @Override
-    public String getColorRGB() {
-        return decoratedColor.getColorRGB();
-    }
-
-    @Override
-    public void setColorRGB(String colorRGB) {
-        decoratedColor.setColorRGB(colorRGB);
+    public ColorDecorator(GraffColor base) {
+        this.base = base;
     }
 
     @Override
     public int getR() {
-        return decoratedColor.getR();
+        return base.getR();
     }
 
     @Override
     public int getG() {
-        return decoratedColor.getG();
+        return base.getG();
     }
 
     @Override
     public int getB() {
-        return decoratedColor.getB();
+        return base.getB();
     }
 
     @Override
     public void setR(int r) {
-        decoratedColor.setR(r);
+        base.setR(r);
     }
 
     @Override
     public void setG(int g) {
-        decoratedColor.setG(g);
+        base.setG(g);
     }
 
     @Override
     public void setB(int b) {
-        decoratedColor.setB(b);
+        base.setB(b);
+    }
+
+    @Override
+    public String getColorRGB() {
+        return base.getColorRGB();
     }
 }
+

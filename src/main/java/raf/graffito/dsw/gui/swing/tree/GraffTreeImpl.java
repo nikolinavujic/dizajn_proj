@@ -8,6 +8,7 @@ import raf.graffito.dsw.gui.swing.tree.view.GraffTreeView;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.gui.swing.message.TipErrora;
 import raf.graffito.dsw.gui.swing.message.TipPoruke;
+import raf.graffito.dsw.model.decorator.*;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
@@ -195,15 +196,18 @@ public class GraffTreeImpl implements GraffTree {
                 int g = Integer.parseInt(txtG.getText().trim());
                 int b = Integer.parseInt(txtB.getText().trim());
                 if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255) {
-                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("RGB mora biti u opsegu 0-255.", TipPoruke.GRESKA);
+                    ApplicationFramework.getInstance().getMessageGenerator()
+                            .generisiPoruku("RGB mora biti u opsegu 0-255.", TipPoruke.GRESKA);
                     return;
                 }
                 Color selectedColor = new Color(r, g, b);
                 Project project = (Project) createChild(ws, "Project");
                 ws.addChild(project);
-                project.setR(r);
-                project.setG(g);
-                project.setB(b);
+                GraffColor base = new SimpleColor(0, 0, 0);
+                base = new ColorR(base, r);
+                base = new ColorG(base, g);
+                base = new ColorB(base, b);
+                project.setGraffColor(base);
                 boolean colorUsed = false;
                 for (GraffNode child : ws.getChildren()) {
                     if (child instanceof Project existingProj && existingProj != project) {
@@ -236,9 +240,11 @@ public class GraffTreeImpl implements GraffTree {
                 MainFrame.getInstance().updateProjectTabsColor(project);
                 color.dispose();
             } catch (NumberFormatException e) {
-                ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Unesite validne vrednosti za RGB.", TipPoruke.GRESKA);
+                ApplicationFramework.getInstance().getMessageGenerator()
+                        .generisiPoruku("Unesite validne vrednosti za RGB.", TipPoruke.GRESKA);
             }
         });
+
         color.add(bojaRGBPanel, BorderLayout.NORTH);
         color.add(rgbPanel, BorderLayout.CENTER);
         color.add(panelBtn, BorderLayout.SOUTH);
