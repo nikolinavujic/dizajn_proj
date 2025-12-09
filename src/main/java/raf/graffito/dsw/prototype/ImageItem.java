@@ -1,37 +1,60 @@
 package raf.graffito.dsw.prototype;
 
+import lombok.Getter;
+import lombok.Setter;
+import raf.graffito.dsw.model.composite.GraffNode;
+
+import java.awt.*;
+import java.awt.geom.AffineTransform;
+
+@Getter
+@Setter
+
 public class ImageItem extends ElementItem implements Prototype {
+    private Image image;
 
-    private int x, y, width, height;
+    public ImageItem(String type, GraffNode parent, int x, int y, int width, int height, double rotation) {
+        super(type, parent, x, y, width, height, rotation);
+    }
 
-    public ImageItem(int x, int y, int width, int height) {
-        super(x, y, width, height, "Image");
+    @Override
+    public void draw(Graphics2D g2, double zoom) {
+        // Save transform
+        AffineTransform before = g2.getTransform();
+
+        double centerX = getX() + getWidth() / 2.0;
+        double centerY = getY() + getHeight() / 2.0;
+
+        if (getRotation() != 0) {
+            g2.rotate(Math.toRadians(getRotation()), centerX, centerY);
+        }
+
+        if (image != null) {
+            g2.drawImage(image, getX(), getY(), getWidth(), getHeight(), null);
+        } else {
+            g2.setColor(Color.LIGHT_GRAY);
+            g2.fillRect(getX(), getY(), getWidth(), getHeight());
+            g2.setColor(Color.DARK_GRAY);
+            g2.drawRect(getX(), getY(), getWidth(), getHeight());
+        }
+
+        if (isSelected()) {
+            g2.setColor(Color.ORANGE);
+            g2.setStroke(new BasicStroke(1.5f));
+            g2.drawRect(getX() - 2, getY() - 2, getWidth() + 4, getHeight() + 4);
+        }
+
+        // Restore transform
+        g2.setTransform(before);
+    }
+
+    @Override
+    public boolean containsPoint(int px, int py, double zoom) {
+        return super.containsPoint(px, py, zoom);
     }
 
     @Override
     public Prototype clone() {
-        ImageItem copy = new ImageItem(x+2, y+2, width, height);
-        return copy;
-    }
-
-    public void setX(int x) {
-        this.x = x;
-        super.setX(x);
-    }
-
-    public void setY(int y) {
-        this.y = y;
-        super.setY(y);
-    }
-
-    public void setWidth(int width) {
-        this.width = width;
-        super.setWidth(width);
-    }
-
-    public void setHeight(int height) {
-        this.height = height;
-        super.setHeight(height);
+        return new ImageItem(this.getType(), this.getParent(), this.getX() + 4, this.getY() + 4, this.getWidth(), this.getHeight(), this.getRotation());
     }
 }
-

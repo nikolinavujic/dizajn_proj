@@ -13,12 +13,15 @@ import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.model.structures.Workspace;
+import raf.graffito.dsw.prototype.ElementItem;
 import raf.graffito.dsw.view.PresentationView;
 import raf.graffito.dsw.view.ProjectView;
 
 import javax.swing.*;
+import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
+import javax.swing.tree.TreePath;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -130,6 +133,18 @@ public class GraffTreeImpl implements GraffTree {
         return graffTreeView;
     }
 
+    public void addChildToTree(GraffTreeItem parentItem, GraffNode childNode) {
+        GraffTreeItem childItem = new GraffTreeItem(childNode);
+        treeModel.insertNodeInto(childItem, parentItem, parentItem.getChildCount());
+        graffTreeView.scrollPathToVisible(new TreePath(childItem.getPath()));
+    }
+
+    public void deleteChildFromTree(GraffTreeItem childItem) {
+        treeModel.removeNodeFromParent(childItem);
+        SwingUtilities.updateComponentTreeUI(graffTreeView);
+    }
+
+
     public void addChild(GraffTreeItem parent) {
         GraffNode node = parent.getGraffNode();
 
@@ -189,6 +204,57 @@ public class GraffTreeImpl implements GraffTree {
         izbor.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         izbor.setVisible(true);
         expandAllNodes(graffTreeView);
+    }
+
+    public void addElementToSlide(Slide slide, ElementItem element) {
+        slide.addElement(element);
+    }
+
+    public void deleteElementFromSlide(Slide slide, ElementItem element) {
+        slide.removeElement(element);
+    }
+
+    public static void expandAllNodes(JTree tree) {
+        int i = 0;
+        while (i < tree.getRowCount()) {
+            tree.expandRow(i);
+            i++;
+        }
+    }
+
+    @Override
+    public void deleteChild(GraffTreeItem selectedChild) {
+        if (selectedChild == null) return;
+
+        GraffNode node = selectedChild.getGraffNode();
+        GraffNode parent = node.getParent();
+
+        if (node instanceof Workspace) {
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.NODE_CANNOT_BE_DELETED.toString(), TipPoruke.GRESKA);
+            return;
+        }
+
+        if (parent instanceof Project proj) {
+            if (node instanceof Presentation pres) {
+                proj.removeChild(pres);
+
+                MainFrame frame = MainFrame.getInstance();
+                int index = frame.getTabbedPane().indexOfTab(pres.getNaziv());
+                if (index != -1) {
+                    frame.getTabbedPane().remove(index);
+                }
+            } else if (node instanceof Slide slide) {
+                proj.removeChild(slide);
+            }
+        } else if (parent instanceof Presentation pres) {
+            if (node instanceof Slide slide) {
+                pres.removeChild(slide);
+            }
+        }
+
+        DefaultTreeModel model = (DefaultTreeModel) graffTreeView.getModel();
+        model.removeNodeFromParent(selectedChild);
+        SwingUtilities.updateComponentTreeUI(graffTreeView);
     }
 
     public void openColorDialog(Workspace ws, GraffTreeItem parent, String type) {
@@ -274,49 +340,6 @@ public class GraffTreeImpl implements GraffTree {
         color.add(panelBtn, BorderLayout.SOUTH);
         color.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         color.setVisible(true);
-    }
-
-    public static void expandAllNodes(JTree tree) {
-        int i = 0;
-        while (i < tree.getRowCount()) {
-            tree.expandRow(i);
-            i++;
-        }
-    }
-
-    @Override
-    public void deleteChild(GraffTreeItem selectedChild) {
-        if (selectedChild == null) return;
-
-        GraffNode node = selectedChild.getGraffNode();
-        GraffNode parent = node.getParent();
-
-        if (node instanceof Workspace) {
-            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.NODE_CANNOT_BE_DELETED.toString(), TipPoruke.GRESKA);
-            return;
-        }
-
-        if (parent instanceof Project proj) {
-            if (node instanceof Presentation pres) {
-                proj.removeChild(pres);
-
-                MainFrame frame = MainFrame.getInstance();
-                int index = frame.getTabbedPane().indexOfTab(pres.getNaziv());
-                if (index != -1) {
-                    frame.getTabbedPane().remove(index);
-                }
-            } else if (node instanceof Slide slide) {
-                proj.removeChild(slide);
-            }
-        } else if (parent instanceof Presentation pres) {
-            if (node instanceof Slide slide) {
-                pres.removeChild(slide);
-            }
-        }
-
-        DefaultTreeModel model = (DefaultTreeModel) graffTreeView.getModel();
-        model.removeNodeFromParent(selectedChild);
-        SwingUtilities.updateComponentTreeUI(graffTreeView);
     }
 
     @Override
