@@ -2,58 +2,255 @@ package raf.graffito.dsw.view;
 
 import lombok.Getter;
 import lombok.Setter;
+import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.observer.ISubscriber;
-import raf.graffito.dsw.state.State;
+import raf.graffito.dsw.prototype.ElementItem;
+import raf.graffito.dsw.prototype.TextItem;
+import raf.graffito.dsw.state.*;
 
 import javax.swing.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseMotionAdapter;
+import java.awt.*;
+import java.awt.event.*;
+import java.awt.geom.AffineTransform;
 
 @Getter
 @Setter
-
 public class SlideView extends JPanel implements ISubscriber {
+
+    private double zoom = 1.0;
     private final Slide slide;
+
+    private StateManager stateManager;
     private State currentState;
-    private double zoom;
+
+    private JTextField inlineEditor = null;
+    private TextItem editingTextItem = null;
+    private GraffTreeImpl tree;
+
+    private JPanel overlayPanel;
+    private JButton btnRotateLeft;
+    private JButton btnRotateRight;
 
     public SlideView(Slide slide) {
         this.slide = slide;
+        slide.addSubscriber(this);
+
+        stateManager = new StateManager();
+        currentState = stateManager.getCurrentState();
+
+        setPreferredSize(new Dimension(800, 600));
+        setBackground(Color.WHITE);
+        setLayout(null);
+
+        initMouseListeners();
+        initOverlayPanel();
+    }
+
+    private void initMouseListeners() {
         addMouseListener(new MouseAdapter() {
+
             @Override
             public void mousePressed(MouseEvent e) {
-                if (currentState != null)
-                    currentState.mouseHoldClick(e, SlideView.this);
+                if (inlineEditor != null) commitInlineEditor();
+
+                currentState = stateManager.getCurrentState();
+                if (currentState != null) currentState.mouseHoldClick(e, SlideView.this);
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (inlineEditor != null) commitInlineEditor();
+
+                if (e.getClickCount() == 2) {
+                    ElementItem el = getElementAt(e.getX(), e.getY());
+                    if (el instanceof TextItem ti) startTextEditing(ti);
+                }
+
+                currentState = stateManager.getCurrentState();
+                if (currentState != null) currentState.mouseClicked(e, SlideView.this);
             }
 
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (currentState != null)
-                    currentState.mouseReleased(e,SlideView.this);
+                currentState = stateManager.getCurrentState();
+                if (currentState != null) currentState.mouseReleased(e, SlideView.this);
             }
         });
 
         addMouseMotionListener(new MouseMotionAdapter() {
             @Override
             public void mouseDragged(MouseEvent e) {
-                if (currentState != null)
-                    currentState.mouseDragged(e,SlideView.this);
+                currentState = stateManager.getCurrentState();
+                if (currentState != null) currentState.mouseDragged(e, SlideView.this);
+            }
+        });
+
+        addMouseWheelListener(e -> {
+            currentState = stateManager.getCurrentState();
+            if (currentState != null) currentState.mouseWheelMoved(e, SlideView.this);
+        });
+    }
+
+    public ElementItem getElementAt(int x, int y) {
+        for (int i = slide.getElements().size() - 1; i >= 0; i--) {
+            ElementItem el = slide.getElements().get(i);
+            if (el.containsPoint(x, y, zoom)) return el;
+        }
+        return null;
+    }
+
+    private void commitInlineEditor() {
+        if (inlineEditor == null || editingTextItem == null) return;
+
+        editingTextItem.setText(inlineEditor.getText());
+        remove(inlineEditor);
+        inlineEditor = null;
+        editingTextItem = null;
+
+        revalidate();
+        repaint();
+    }
+
+    public void startTextEditing(TextItem item) {
+        commitInlineEditor();
+
+        editingTextItem = item;
+
+        inlineEditor = new JTextField(item.getText());
+        inlineEditor.setBounds(item.getX(), item.getY(),
+                Math.max(80, item.getWidth()), Math.max(20, item.getHeight()));
+
+        add(inlineEditor);
+        inlineEditor.requestFocusInWindow();
+        inlineEditor.selectAll();
+
+        inlineEditor.addActionListener(e -> commitInlineEditor());
+        inlineEditor.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                commitInlineEditor();
             }
         });
     }
 
-    public void zoomIn(){
-        setZoom(zoom*1.5);
+    private void initOverlayPanel() {
+        overlayPanel = new JPanel(null);
+        overlayPanel.setOpaque(false);
+        overlayPanel.setBounds(10, 10, 140, 40);
+        overlayPanel.setVisible(false);
+
+        btnRotateLeft = new JButton("-90\u00B0");
+        btnRotateRight = new JButton("+90\u00B0");
+
+        btnRotateLeft.setBounds(0, 0, 60, 30);
+        btnRotateRight.setBounds(70, 0, 60, 30);
+
+        btnRotateLeft.addActionListener(e -> {
+            if (stateManager.getCurrentState() instanceof RotateState rs) {
+                rs.rotateSelectedLeft(this);
+                for (ElementItem el : slide.getSelectedElements()) {
+                    System.out.println("Rotacija nakon -90°: " + el.getRotation() + "°");
+                }
+            }
+        });
+
+        btnRotateRight.addActionListener(e -> {
+            if (stateManager.getCurrentState() instanceof RotateState rs) {
+                rs.rotateSelectedRight(this);
+                for (ElementItem el : slide.getSelectedElements()) {
+                    System.out.println("Rotacija nakon +90°: " + el.getRotation() + "°");
+                }
+            }
+        });
+
+        overlayPanel.add(btnRotateLeft);
+        overlayPanel.add(btnRotateRight);
+
+        add(overlayPanel);
     }
 
-    public void zoomOut(){
-        setZoom(zoom/1.5);
+    public void showOverlay() {
+        if (overlayPanel != null) overlayPanel.setVisible(true);
+        repaint();
+    }
+
+    public void hideOverlay() {
+        if (overlayPanel != null) overlayPanel.setVisible(false);
+        repaint();
+    }
+
+    public void clearSelection() {
+        slide.clearSelection();
+    }
+
+    public void addToSelection(ElementItem el) {
+        slide.addToSelection(el);
+    }
+
+    public void zoomIn() {
+        zoom = Math.min(zoom * 1.1, 6);
+        repaint();
+    }
+
+    public void zoomOut() {
+        zoom = Math.max(zoom / 1.1, 0.3);
+        repaint();
     }
 
     @Override
     public void updateState() {
+        repaint();
+    }
 
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        Graphics2D g2 = (Graphics2D) g;
+
+        AffineTransform old = g2.getTransform();
+        g2.scale(zoom, zoom);
+
+        for (ElementItem el : slide.getElements()) {
+            el.draw(g2, zoom);
+        }
+
+        if (currentState instanceof ResizeState rs) {
+            for (ElementItem el : slide.getSelectedElements()) {
+                Graphics2D gRot = (Graphics2D) g2.create();
+
+                double cx = el.getX() + el.getWidth() / 2.0;
+                double cy = el.getY() + el.getHeight() / 2.0;
+
+                // Rotiraj g2 tako da handle-i idu uz rotaciju elementa
+                gRot.rotate(Math.toRadians(el.getRotation()), cx, cy);
+
+                // Dobij handle-e pre rotacije (u lokalnom koordinatnom sistemu elementa)
+                Rectangle[] handles = rs.getHandleRectsFor(el);
+
+                gRot.setColor(Color.ORANGE);
+                for (Rectangle h : handles) {
+                    gRot.fillRect(h.x, h.y, h.width, h.height);
+                }
+
+                gRot.dispose();
+            }
+        }
+
+
+        if (stateManager.getCurrentState() instanceof SelectState s) {
+            Rectangle r = s.getSelectionRect();
+            if (r != null) {
+                Graphics2D g3 = (Graphics2D) g.create();
+                g3.setColor(new Color(0, 0, 255, 50)); // poluprovidni plavi
+                g3.fillRect(r.x, r.y, r.width, r.height);
+                g3.setColor(Color.BLUE);
+                g3.drawRect(r.x, r.y, r.width, r.height);
+                g3.dispose();
+            }
+        }
+
+        g2.setTransform(old);
     }
 }

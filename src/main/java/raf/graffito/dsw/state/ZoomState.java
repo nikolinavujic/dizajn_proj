@@ -9,31 +9,24 @@ public class ZoomState implements State {
 
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
-
     }
 
     @Override
     public void mouseHoldClick(MouseEvent e, SlideView sv) {
-
     }
 
     @Override
     public void mouseDragged(MouseEvent e, SlideView sv) {
-
     }
 
     @Override
-    public void mouseReleased(MouseEvent e,SlideView sv) {
-
+    public void mouseReleased(MouseEvent e, SlideView sv) {
     }
 
     @Override
     public void mouseWheelMoved(MouseWheelEvent e, SlideView sv) {
         int rotation = e.getWheelRotation();
-        if (rotation == -1) {
-            sv.zoomIn();
-        } else if (rotation == 1) {
-            sv.zoomOut();
-        }
+        if (rotation < 0) sv.zoomIn();
+        else sv.zoomOut();
     }
 }

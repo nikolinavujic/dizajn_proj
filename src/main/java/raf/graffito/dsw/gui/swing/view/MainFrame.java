@@ -11,7 +11,10 @@ import raf.graffito.dsw.gui.swing.message.TipPoruke;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.observer.ISubscriber;
+import raf.graffito.dsw.prototype.ElementItem;
+import raf.graffito.dsw.state.AddState;
 import raf.graffito.dsw.view.PresentationView;
+import raf.graffito.dsw.view.SlideView;
 
 import javax.swing.*;
 import java.awt.*;
@@ -29,8 +32,11 @@ public class MainFrame extends JFrame implements ISubscriber {
     private JLabel lblAuthor;
     private Presentation currPresentation;
     private Project currProject;
+    private SlideView slideView;
     private static MainFrame instance;
 
+    private JButton btnRotateLeftOverlay;
+    private JButton btnRotateRightOverlay;
 
     private MainFrame() {
         actionManager = new ActionManager();
@@ -48,26 +54,19 @@ public class MainFrame extends JFrame implements ISubscriber {
     private void initialize() {
         Toolkit kit = Toolkit.getDefaultToolkit();
         Dimension screenSize = kit.getScreenSize();
-        int screenHeight = screenSize.height;
-        int screenWidth = screenSize.width;
-        setSize(screenWidth * 4 / 5, screenHeight * 4 / 5);
+        setSize(screenSize.width * 4 / 5, screenSize.height * 4 / 5);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setTitle("Graffito");
 
-        MyMenuBar menu = new MyMenuBar(actionManager);
-        setJMenuBar(menu);
-
-        MyToolBar toolBar = new MyToolBar(this);
-        add(toolBar, BorderLayout.NORTH);
+        setJMenuBar(new MyMenuBar(actionManager));
+        add(new MyToolBar(this), BorderLayout.NORTH);
 
         JPanel lp = new JPanel(new BorderLayout());
         JTree workspaceTree = graffTree.generateTree(ApplicationFramework.getInstance().getGraffRepository().getWorkspace());
         JScrollPane treeScrollPanel = new JScrollPane(workspaceTree);
         lp.add(treeScrollPanel, BorderLayout.CENTER);
         lp.setPreferredSize(new Dimension(165, getHeight()));
-        workspaceTree.setRowHeight(20);
-        workspaceTree.setToggleClickCount(0);
 
         tabbedPane = new JTabbedPane();
         tabbedPane.addChangeListener(e -> {
@@ -75,6 +74,7 @@ public class MainFrame extends JFrame implements ISubscriber {
             if (comp instanceof PresentationView pv) {
                 currPresentation = pv.getPresentation();
                 updateDpPanel(currPresentation);
+                slideView = pv.getCurrentSlideView();
             }
         });
 
@@ -86,32 +86,75 @@ public class MainFrame extends JFrame implements ISubscriber {
         infoPanel.add(lblPrez);
         infoPanel.add(lblProj);
         infoPanel.add(lblAuthor);
-        JPanel maliToolbar  = new JPanel();
-        maliToolbar.setLayout(new BoxLayout(maliToolbar, BoxLayout.Y_AXIS));
-        JButton nesto = new JButton("Nesto1");
-        JButton nesto1 = new JButton("nesto2");
-        JButton nesto3 = new JButton("nesto3");
-        JButton nesto4 = new JButton("Nesto1");
-        JButton nesto15 = new JButton("nesto2");
-        JButton nesto31 = new JButton("nesto3");
-        JButton nesto12 = new JButton("Nesto1");
-        JButton nesto14 = new JButton("nesto2");
-        JButton nesto34 = new JButton("nesto3");
-        JButton nesto43 = new JButton("Nesto1");
-        JButton nesto1412 = new JButton("nesto2");
-        JButton nesto312 = new JButton("nesto3");
-        maliToolbar.add(nesto);
-        maliToolbar.add(nesto1);
-        maliToolbar.add(nesto3);
-        maliToolbar.add(nesto4);
-        maliToolbar.add(nesto15);
-        maliToolbar.add(nesto31);
-        maliToolbar.add(nesto12);
-        maliToolbar.add(nesto34);
-        maliToolbar.add(nesto312);
+
+        JPanel maliToolBar = new JPanel();
+        maliToolBar.setLayout(new BoxLayout(maliToolBar, BoxLayout.Y_AXIS));
+
+        String[] btnNames = {"Add", "Select", "Resize", "Rotate", "Move", "Zoom", "Delete", "Duplicate"};
+        for (String name : btnNames) {
+            JButton btn = new JButton(name);
+            btn.setAlignmentX(Component.CENTER_ALIGNMENT);
+            maliToolBar.add(Box.createVerticalStrut(10));
+            maliToolBar.add(btn);
+
+            btn.addActionListener(e -> {
+                if (slideView == null) return;
+                switch (name) {
+                    case "Add" -> {
+                        slideView.getStateManager().setModeByName("add", slideView);
+
+                        // Ovo je NOVO: pita samo jednom šta želiš da dodaš
+                        AddState addState = (AddState) slideView.getStateManager().getCurrentState();
+                        addState.selectAddMode(MainFrame.getInstance());
+
+                        slideView.hideOverlay();
+                    }
+                    case "Select" -> {
+                        slideView.getStateManager().setModeByName("select", slideView);
+                        slideView.hideOverlay();
+                    }
+                    case "Resize" -> {
+                        slideView.getStateManager().setModeByName("resize", slideView);
+                        slideView.hideOverlay();
+                    }
+                    case "Rotate" -> {
+                        slideView.getStateManager().setModeByName("rotate", slideView);
+                        slideView.showOverlay();
+                    }
+                    case "Move" -> {
+                        slideView.getStateManager().setModeByName("move", slideView);
+                        slideView.hideOverlay();
+                    }
+                    case "Zoom" -> {
+                        slideView.getStateManager().setModeByName("zoom", slideView);
+                        slideView.hideOverlay();
+                    }
+                    case "Delete" -> {
+                        slideView.getStateManager().setModeByName("delete", slideView);
+                        slideView.hideOverlay();
+
+                        java.util.List<ElementItem> toDelete = new java.util.ArrayList<>(slideView.getSlide().getSelectedElements());
+
+                        for (ElementItem selected : toDelete) {
+                            slideView.getSlide().removeElement(selected);
+                            GraffTreeImpl tree = slideView.getTree();
+                            if (tree != null) tree.deleteElementFromSlide(slideView.getSlide(), selected);
+                        }
+
+                        slideView.clearSelection();
+                        slideView.repaint();
+                    }
+                    case "Duplicate" -> {
+                        slideView.getStateManager().setModeByName("duplicate", slideView);
+                        slideView.hideOverlay();
+                    }
+                }
+            });
+        }
+        maliToolBar.add(Box.createVerticalStrut(10));
 
         dp.add(infoPanel, BorderLayout.NORTH);
-        dp.add(maliToolbar, BorderLayout.SOUTH);
+        dp.add(maliToolBar, BorderLayout.SOUTH);
         dp.setPreferredSize(new Dimension(250, getHeight()));
 
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabbedPane, dp);
@@ -119,10 +162,10 @@ public class MainFrame extends JFrame implements ISubscriber {
         splitPane.setResizeWeight(1.0);
         splitPane.setOneTouchExpandable(true);
         JSplitPane mainSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, treeScrollPanel, splitPane);
-
         mainSplit.setDividerLocation(165);
         mainSplit.setResizeWeight(0.0);
         mainSplit.setOneTouchExpandable(true);
+
         getContentPane().add(mainSplit, BorderLayout.CENTER);
     }
 
