@@ -1,14 +1,20 @@
 package raf.graffito.dsw.state;
 
+import raf.graffito.dsw.prototype.ElementItem;
 import raf.graffito.dsw.view.SlideView;
 
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
+import java.util.List;
 
 public class DeleteState implements State {
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
-        sv.getSlide().deleteElementAt(e.getPoint());
+        List<ElementItem> toDelete = List.copyOf(sv.getSlide().getSelectedElements());
+        for (ElementItem el : toDelete) {
+            sv.getSlide().removeElement(el);
+        }
+        sv.clearSelection();
         sv.repaint();
     }
 

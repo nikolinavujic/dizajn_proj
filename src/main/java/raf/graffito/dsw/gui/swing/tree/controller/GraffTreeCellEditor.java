@@ -49,7 +49,7 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
                 GraffNode graffNode = item.getGraffNode();
 
                 if (graffNode instanceof Workspace) {
-                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.WORKSPACE_CANNOT_BE_RENAMED.toString(), TipPoruke.GRESKA);
+                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.NODE_CANNOT_BE_RENAMED.toString(), TipPoruke.GRESKA);
                     return false;
                 }
             }
@@ -89,7 +89,7 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
         GraffNode node = treeItem.getGraffNode();
 
         if (node instanceof Workspace) {
-            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.WORKSPACE_CANNOT_BE_RENAMED.toString(), TipPoruke.GRESKA);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku(TipErrora.NODE_CANNOT_BE_RENAMED.toString(), TipPoruke.GRESKA);
             return;
         }
         if (node instanceof Presentation || node instanceof Slide) {

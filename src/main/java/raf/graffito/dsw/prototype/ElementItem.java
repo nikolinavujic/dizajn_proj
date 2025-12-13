@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import raf.graffito.dsw.model.composite.GraffLeaf;
 import raf.graffito.dsw.model.composite.GraffNode;
+import raf.graffito.dsw.model.structures.Slide;
 
 import java.awt.*;
 import java.awt.geom.AffineTransform;
@@ -17,14 +18,17 @@ public abstract class ElementItem extends GraffLeaf implements Prototype {
     private int x, y, width, height;
     private double rotation;
     private boolean selected = false;
+    private Slide slide;
 
-    public ElementItem(String type, GraffNode parent, int x, int y, int width, int height, double rotation) {
-        super(parent, type);
+    public ElementItem(String type, Slide slide, int x, int y, int width, int height, double rotation) {
+        super(slide, type);
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.rotation = rotation;
+        this.slide = slide;
+        this.setParent(null);
     }
 
     public abstract void draw(Graphics2D g2, double zoom);

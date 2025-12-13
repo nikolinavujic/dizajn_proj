@@ -36,11 +36,8 @@ public class ProjectView extends JPanel implements ISubscriber {
                     }
                 }
             }
-            Component selComp = frame.getTabbedPane().getSelectedComponent();
-            if (selComp instanceof PresentationView pv && pv.getPresentation().getParent() == project) {
-                frame.getLblPrez().setText(" - Presentation: " + pv.getPresentation().getNaziv());
-                frame.getLblProj().setText(" - Project: " + project.getTitle());
-                frame.getLblAuthor().setText(" - Author: " + project.getAuthor());
+            if (frame.getCurrProject() == project) {
+                frame.updateDpPanel(frame.getCurrPresentation());
             }
         });
     }

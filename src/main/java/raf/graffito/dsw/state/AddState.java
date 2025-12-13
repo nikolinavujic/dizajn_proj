@@ -69,7 +69,7 @@ public class AddState implements State {
                 sv.startTextEditing(textItem); // odmah TextField
             }
         }
-
+        slide.notifySubscribers();
         sv.repaint();
     }
 

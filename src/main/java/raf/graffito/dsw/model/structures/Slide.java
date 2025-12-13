@@ -1,6 +1,8 @@
 package raf.graffito.dsw.model.structures;
 
 import lombok.Getter;
+import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
+import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.composite.GraffNodeComposite;
 import raf.graffito.dsw.observer.IPublisher;
@@ -50,29 +52,29 @@ public class Slide extends GraffNodeComposite implements Serializable, IPublishe
 
     public void addElement(ElementItem e) {
         elements.add(e);
-        notifySubscribers();
     }
 
     public void removeElement(ElementItem e) {
         elements.remove(e);
         selectedElements.remove(e);
         e.setSelected(false);
-        notifySubscribers();
+
+        GraffTreeImpl tree = (GraffTreeImpl) MainFrame.getInstance().getGraffTree();
+        if (tree != null) {
+            tree.removeElementNode(e); // koristiš već postojeću metodu
+        }
     }
 
     public void clearSelection() {
-        for (ElementItem el : selectedElements) {
+        for (ElementItem el : selectedElements)
             el.setSelected(false);
-        }
         selectedElements.clear();
-        notifySubscribers();
     }
 
     public void addToSelection(ElementItem el) {
         if (!selectedElements.contains(el)) {
             selectedElements.add(el);
             el.setSelected(true);
-            notifySubscribers();
         }
     }
 
@@ -90,17 +92,5 @@ public class Slide extends GraffNodeComposite implements Serializable, IPublishe
     public ElementItem getSingleSelected() {
         if (selectedElements.isEmpty()) return null;
         return selectedElements.get(0);
-    }
-
-    public void deleteElementAt(Point p) {
-        ElementItem toRemove = null;
-        for (int i = elements.size() - 1; i >= 0; i--) {
-            ElementItem el = elements.get(i);
-            if (el.containsPoint(p.x, p.y, 1.0)) {
-                toRemove = el;
-                break;
-            }
-        }
-        if (toRemove != null) removeElement(toRemove);
     }
 }

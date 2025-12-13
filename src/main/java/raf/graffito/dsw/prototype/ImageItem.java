@@ -3,6 +3,7 @@ package raf.graffito.dsw.prototype;
 import lombok.Getter;
 import lombok.Setter;
 import raf.graffito.dsw.model.composite.GraffNode;
+import raf.graffito.dsw.model.structures.Slide;
 
 import java.awt.*;
 import java.awt.geom.AffineTransform;
@@ -13,8 +14,8 @@ import java.awt.geom.AffineTransform;
 public class ImageItem extends ElementItem implements Prototype {
     private Image image;
 
-    public ImageItem(String type, GraffNode parent, int x, int y, int width, int height, double rotation) {
-        super(type, parent, x, y, width, height, rotation);
+    public ImageItem(String type, Slide slide, int x, int y, int width, int height, double rotation) {
+        super(type, slide, x, y, width, height, rotation);
     }
 
     @Override
@@ -55,6 +56,6 @@ public class ImageItem extends ElementItem implements Prototype {
 
     @Override
     public Prototype clone() {
-        return new ImageItem(this.getType(), this.getParent(), this.getX() + 4, this.getY() + 4, this.getWidth(), this.getHeight(), this.getRotation());
+        return new ImageItem(this.getType(), this.getSlide(), this.getX() + 4, this.getY() + 4, this.getWidth(), this.getHeight(), this.getRotation());
     }
 }

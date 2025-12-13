@@ -13,6 +13,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.geom.AffineTransform;
+import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -32,9 +35,13 @@ public class SlideView extends JPanel implements ISubscriber {
     private JButton btnRotateLeft;
     private JButton btnRotateRight;
 
+    private final Set<ElementItem> syncedElements = new HashSet<>();
+
     public SlideView(Slide slide) {
         this.slide = slide;
-        slide.addSubscriber(this);
+        if (!slide.getSubscribers().contains(this)) {
+            slide.addSubscriber(this);
+        }
 
         stateManager = new StateManager();
         currentState = stateManager.getCurrentState();
@@ -200,8 +207,39 @@ public class SlideView extends JPanel implements ISubscriber {
 
     @Override
     public void updateState() {
+
+        if (tree != null) {
+
+            List<ElementItem> current = slide.getElements();
+
+            // ➤ 1. Dodavanje novih elemenata – ali samo ako ih NEMA u syncedElements
+            for (ElementItem el : current) {
+                if (!syncedElements.contains(el)) {
+                    syncedElements.add(el);             // prvo evidentiraj
+                    tree.addElementNode(slide, el);     // onda i dodaj u drvo
+                }
+            }
+
+            // ➤ 2. Uklanjanje izbrisanih elemenata
+            Set<ElementItem> toRemove = new HashSet<>();
+
+            for (ElementItem known : syncedElements) {
+                if (!current.contains(known)) {
+                    toRemove.add(known);
+                }
+            }
+
+            for (ElementItem rem : toRemove) {
+                tree.removeElementNode(rem);
+                syncedElements.remove(rem);
+            }
+        }
+
+        revalidate();
         repaint();
     }
+
+
 
     @Override
     protected void paintComponent(Graphics g) {
@@ -250,7 +288,6 @@ public class SlideView extends JPanel implements ISubscriber {
                 g3.dispose();
             }
         }
-
         g2.setTransform(old);
     }
 }
