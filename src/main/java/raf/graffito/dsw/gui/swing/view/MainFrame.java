@@ -8,16 +8,22 @@ import raf.graffito.dsw.gui.swing.tree.GraffTree;
 import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
 import raf.graffito.dsw.gui.swing.message.MessageGenerator;
 import raf.graffito.dsw.gui.swing.message.TipPoruke;
+import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
+import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.observer.ISubscriber;
 import raf.graffito.dsw.prototype.ElementItem;
 import raf.graffito.dsw.state.AddState;
+import raf.graffito.dsw.state.DeleteState;
 import raf.graffito.dsw.view.PresentationView;
+import raf.graffito.dsw.view.ProjectView;
 import raf.graffito.dsw.view.SlideView;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.HashMap;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -37,6 +43,8 @@ public class MainFrame extends JFrame implements ISubscriber {
 
     private JButton btnRotateLeftOverlay;
     private JButton btnRotateRightOverlay;
+
+    private final Map<Project, ProjectView> projectViews = new HashMap<>();
 
     private MainFrame() {
         actionManager = new ActionManager();
@@ -132,17 +140,6 @@ public class MainFrame extends JFrame implements ISubscriber {
                     case "Delete" -> {
                         slideView.getStateManager().setModeByName("delete", slideView);
                         slideView.hideOverlay();
-
-                        java.util.List<ElementItem> toDelete = new java.util.ArrayList<>(slideView.getSlide().getSelectedElements());
-
-                        for (ElementItem selected : toDelete) {
-                            slideView.getSlide().removeElement(selected);
-                            GraffTreeImpl tree = slideView.getTree();
-                            if (tree != null) tree.deleteElementFromSlide(slideView.getSlide(), selected);
-                        }
-
-                        slideView.clearSelection();
-                        slideView.repaint();
                     }
                     case "Duplicate" -> {
                         slideView.getStateManager().setModeByName("duplicate", slideView);
@@ -169,6 +166,24 @@ public class MainFrame extends JFrame implements ISubscriber {
         getContentPane().add(mainSplit, BorderLayout.CENTER);
     }
 
+    public ProjectView getOrCreateProjectView(Project project) {
+        if (projectViews.containsKey(project)) {
+            return projectViews.get(project);
+        }
+
+        ProjectView pv = new ProjectView(project);
+        projectViews.put(project, pv);
+        project.addSubscriber(pv);
+        return pv;
+    }
+
+    public void removeProjectView(Project project) {
+        ProjectView pv = projectViews.remove(project);
+        if (pv != null) {
+            project.removeSubscriber(pv);
+        }
+    }
+
     public void addPresentationTabs(Presentation presentation) {
         for (int i = 0; i < tabbedPane.getTabCount(); i++) {
             Component comp = tabbedPane.getComponentAt(i);
@@ -179,16 +194,55 @@ public class MainFrame extends JFrame implements ISubscriber {
                 return;
             }
         }
-        PresentationView presentationView = new PresentationView(presentation, tabbedPane);
-        tabbedPane.addTab(presentation.getNaziv(), presentationView);
+
+        // kreiraj tab za prezentaciju
+        PresentationView pv = new PresentationView(presentation, tabbedPane);
+        tabbedPane.addTab(presentation.getNaziv(), pv);
+
+        // boja od projekta
         if (presentation.getParent() instanceof Project proj) {
+            Color c = proj.getAWTColor();
+            tabbedPane.setBackgroundAt(tabbedPane.getTabCount() - 1, c);
+        }
+
+        tabbedPane.setSelectedComponent(pv);
+        currPresentation = presentation;
+        updateDpPanel(presentation);
+    }
+
+    public void addSlideTabs(Slide slide) {
+        for (int i = 0; i < tabbedPane.getTabCount(); i++) {
+            Component comp = tabbedPane.getComponentAt(i);
+            if (comp instanceof SlideView sv && sv.getSlide() == slide) {
+                tabbedPane.setSelectedComponent(sv);
+                slideView = sv;
+                return;
+            }
+        }
+        SlideView slideV = new SlideView(slide);
+        tabbedPane.addTab(slide.getNaziv(), slideV);
+
+        if (slide.getParent() instanceof Project proj) {
             Color tabColor = proj.getAWTColor();
             int newTabIndex = tabbedPane.getTabCount() - 1;
             tabbedPane.setBackgroundAt(newTabIndex, tabColor);
         }
-        tabbedPane.setSelectedComponent(presentationView);
-        presentationView.updateState();
-        currPresentation = presentation;
+
+        tabbedPane.setSelectedComponent(slideV);
+        slideView = slideV;
+    }
+
+    public void showSlide(Slide slide) {
+        if (currPresentation == null) return;
+        for (int i = 0; i < tabbedPane.getTabCount(); i++) {
+            Component comp = tabbedPane.getComponentAt(i);
+            if (comp instanceof PresentationView pv && pv.getPresentation() == slide.getParent()) {
+                tabbedPane.setSelectedComponent(pv);
+                pv.showSlide(slide);
+                currPresentation = pv.getPresentation();
+                return;
+            }
+        }
     }
 
     public void updateDpPanel(Presentation presentation) {
@@ -223,6 +277,10 @@ public class MainFrame extends JFrame implements ISubscriber {
             JOptionPane.showMessageDialog(this, mg.getContent(), String.valueOf(mg.getType()), JOptionPane.ERROR_MESSAGE);
         } else if (mg.getType() == TipPoruke.OBAVESTENJE) {
             JOptionPane.showMessageDialog(this, mg.getContent(), String.valueOf(mg.getType()), JOptionPane.INFORMATION_MESSAGE);
+        }
+
+        if (currProject != null) {
+            updateDpPanel(currPresentation);
         }
     }
 }

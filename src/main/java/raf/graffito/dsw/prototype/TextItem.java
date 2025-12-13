@@ -3,6 +3,7 @@ package raf.graffito.dsw.prototype;
 import lombok.Getter;
 import lombok.Setter;
 import raf.graffito.dsw.model.composite.GraffNode;
+import raf.graffito.dsw.model.structures.Slide;
 
 import java.awt.*;
 import java.awt.geom.AffineTransform;
@@ -12,8 +13,8 @@ import java.awt.geom.AffineTransform;
 public class TextItem extends ElementItem {
     private String text = "Text";
 
-    public TextItem(String type, GraffNode parent, int x, int y, int width, int height, double rotation) {
-        super(type, parent, x, y, width, height, rotation);
+    public TextItem(String type, Slide slide, int x, int y, int width, int height, double rotation) {
+        super(type, slide, x, y, width, height, rotation);
     }
 
     @Override
@@ -49,7 +50,7 @@ public class TextItem extends ElementItem {
 
     @Override
     public Prototype clone() {
-        TextItem t = new TextItem(this.getType(), this.getParent(), this.getX() + 4, this.getY() + 4, this.getWidth(), this.getHeight(), this.getRotation());
+        TextItem t = new TextItem(this.getType(), this.getSlide(), this.getX() + 4, this.getY() + 4, this.getWidth(), this.getHeight(), this.getRotation());
         t.setText(this.getText());
         return t;
     }

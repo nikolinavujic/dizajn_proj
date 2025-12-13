@@ -24,61 +24,35 @@ public class PresentationView extends JPanel implements ISubscriber {
         this.presentation = presentation;
         this.tabbedPane = tabbedPane;
         presentation.addSubscriber(this);
-        setLayout(new BorderLayout());
 
+        setLayout(new BorderLayout());
         slidesPanel = new JPanel();
         slidesPanel.setLayout(new BoxLayout(slidesPanel, BoxLayout.Y_AXIS));
         JScrollPane scrollPane = new JScrollPane(slidesPanel);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         add(scrollPane, BorderLayout.CENTER);
-
-        for (GraffNode node : presentation.getChildren()) {
-            if (node instanceof Slide slide) {
-                addSlideView(slide);
-            }
-        }
     }
 
     public void showSlide(Slide slide) {
         slidesPanel.removeAll();
 
         SlideView sv = new SlideView(slide);
-        slide.addSubscriber(sv);
+
+        // dodajemo subscriber samo jednom
+        if (!slide.getSubscribers().contains(sv)) {
+            slide.addSubscriber(sv);
+        }
 
         sv.setTree((GraffTreeImpl) MainFrame.getInstance().getGraffTree());
 
-        slidesPanel.add(sv);
-
+        slidesPanel.add(sv, BorderLayout.CENTER);
         slidesPanel.revalidate();
         slidesPanel.repaint();
 
         currentSlideView = sv;
         MainFrame.getInstance().setSlideView(sv);
     }
-
-    private void addSlideView(Slide slide) {
-        SlideView sv = new SlideView(slide);
-        slide.addSubscriber(sv);
-
-        GraffTree tree = MainFrame.getInstance().getGraffTree();
-        sv.setTree((GraffTreeImpl) tree);
-
-        slidesPanel.add(sv);
-        slidesPanel.revalidate();
-        slidesPanel.repaint();
-
-        currentSlideView = sv;
-        MainFrame.getInstance().setSlideView(sv);
-
-        GraffTreeImpl treeImpl = (GraffTreeImpl) tree;
-        GraffTreeItem selected = treeImpl.getSelectedNode();
-
-        if (selected != null && selected.getGraffNode() instanceof Presentation) {
-            treeImpl.addChildToTree(selected, slide);
-        }
-    }
-
 
     @Override
     public void updateState() {

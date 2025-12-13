@@ -12,7 +12,8 @@ import raf.graffito.dsw.model.composite.GraffNodeComposite;
 import raf.graffito.dsw.model.decorator.*;
 import raf.graffito.dsw.observer.IPublisher;
 import raf.graffito.dsw.observer.ISubscriber;
-
+import raf.graffito.dsw.view.PresentationView;
+import raf.graffito.dsw.view.SlideView;
 import javax.swing.*;
 import javax.swing.tree.DefaultTreeModel;
 import java.awt.*;
@@ -22,23 +23,20 @@ import java.util.List;
 
 @Getter
 @Setter
-
 public class Project extends GraffNodeComposite implements Serializable, IPublisher, GraffColor {
     private String title;
     private String author;
     private int number = 0;
-
+    private GraffColor graffColor;
     private int nextPresentationNum = 1;
     private int nextSlideNum = 1;
-    private GraffColor graffColor;
-
     private final List<ISubscriber> subscribers = new ArrayList<>();
 
     public Project(GraffNode parent, String title, String author) {
         super(parent, title);
         this.title = title;
         this.author = author;
-        GraffColor base = new SimpleColor(0,0,0);
+        GraffColor base = new SimpleColor(0, 0, 0);
         base = new ColorR(base, 255);
         base = new ColorG(base, 255);
         base = new ColorB(base, 255);
@@ -48,6 +46,7 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
     @Override
     public void addChild(GraffNode child) {
         if (child instanceof Presentation pres) {
+            // Numerisanje prezentacija
             String base = "Presentation ";
             String newName = base + nextPresentationNum;
             while (findByName(newName) != null) {
@@ -59,27 +58,65 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
             super.addChild(pres);
             nextPresentationNum++;
             notifySubscribers();
+
+            // automatski dodaj tab za prezentaciju
+            MainFrame.getInstance().addPresentationTabs(pres);
         } else if (child instanceof Slide slide) {
+            // Broj slajda računamo samo u ovom projektu
+            int slideNum = 1;
             String base = "Slide ";
-            String name = base + nextSlideNum;
-            while (findByName(name) != null) {
-                nextSlideNum++;
-                name = base + nextSlideNum;
-            }
+            String name = base + slideNum;
+
+            // Proveravamo da li već postoji slajd sa tim imenom u ovom projektu
+            boolean exists;
+            do {
+                exists = false;
+                for (GraffNode n : getChildren()) {
+                    if (n instanceof Slide s && s.getNaziv().equals(name)) {
+                        exists = true;
+                        slideNum++;
+                        name = base + slideNum;
+                        break;
+                    }
+                }
+            } while (exists);
+
             slide.setNaziv(name);
             slide.setParent(this);
             super.addChild(slide);
-            nextSlideNum++;
             notifySubscribers();
+
+            // Dodaj tab automatski
+            MainFrame.getInstance().addSlideTabs(slide);
         }
     }
 
     @Override
     public void removeChild(GraffNode child) {
         super.removeChild(child);
-        if (getChildren().isEmpty() && getParent() instanceof Workspace ws) {
-            ws.removeChild(this);
-            SwingUtilities.invokeLater(() -> {
+        SwingUtilities.invokeLater(() -> {
+            JTabbedPane tabbedPane = MainFrame.getInstance().getTabbedPane();
+
+            // 1. Brisanje taba
+            if (child instanceof Slide sl) {
+                for (int i = tabbedPane.getTabCount() - 1; i >= 0; i--) {
+                    Component comp = tabbedPane.getComponentAt(i);
+                    if (comp instanceof SlideView sv && sv.getSlide() == sl) {
+                        tabbedPane.remove(i);
+                    }
+                }
+            } else if (child instanceof Presentation pres) {
+                for (int i = tabbedPane.getTabCount() - 1; i >= 0; i--) {
+                    Component comp = tabbedPane.getComponentAt(i);
+                    if (comp instanceof PresentationView pv && pv.getPresentation() == pres) {
+                        tabbedPane.remove(i);
+                    }
+                }
+            }
+
+            // 2. Ako je projekat prazan, ukloni ga iz stabla i prikaži obaveštenje
+            if (getChildren().isEmpty() && getParent() instanceof Workspace ws) {
+                ws.removeChild(this);
                 GraffTreeView treeView = MainFrame.getInstance().getGraffTree().getGraffTreeView();
                 DefaultTreeModel model = (DefaultTreeModel) treeView.getModel();
                 GraffTreeItem root = (GraffTreeItem) model.getRoot();
@@ -88,20 +125,24 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
                     model.removeNodeFromParent(zaBrisanje);
                     SwingUtilities.updateComponentTreeUI(treeView);
                 }
-            });
-            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Projekat je obrisan jer nema vise sadrzaja!", TipPoruke.OBAVESTENJE);
-        }
+                ApplicationFramework.getInstance().getMessageGenerator()
+                        .generisiPoruku("Projekat je obrisan jer nema vise sadrzaja!", TipPoruke.OBAVESTENJE);
+            }
+        });
     }
 
     private GraffTreeItem findTreeItem(GraffTreeItem root, Project project) {
-        if (root.getGraffNode().equals(project)) return root;
+        if (root.getGraffNode().equals(project)) {
+            return root;
+        }
         for (int i = 0; i < root.getChildCount(); i++) {
             GraffTreeItem pronadjen = findTreeItem((GraffTreeItem) root.getChildAt(i), project);
-            if (pronadjen != null) return pronadjen;
+            if (pronadjen != null) {
+                return pronadjen;
+            }
         }
         return null;
     }
-
 
     public void setTitle(String title) {
         this.title = title;
