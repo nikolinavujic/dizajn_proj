@@ -1,5 +1,7 @@
 package raf.graffito.dsw.state;
 
+import raf.graffito.dsw.gui.swing.command.AddElementCommand;
+import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.prototype.ImageItem;
 import raf.graffito.dsw.prototype.LogoItem;
@@ -57,15 +59,21 @@ public class AddState implements State {
                 if (selectedImageFile == null) return;
                 ImageItem item = new ImageItem("Image", slide, x, y, 150, 120, 0);
                 item.setImage(new ImageIcon(selectedImageFile.getAbsolutePath()).getImage());
-                slide.addElement(item);
+                MainFrame.getInstance()
+                        .getCommandManager()
+                        .executeCommand(new AddElementCommand(slide, item));
             }
             case "logo" -> {
                 LogoItem logo = new LogoItem("Logo", slide, x, y, 120, 100, 0);
-                slide.addElement(logo);
+                MainFrame.getInstance()
+                        .getCommandManager()
+                        .executeCommand(new AddElementCommand(slide, logo));
             }
             case "text" -> {
                 TextItem textItem = new TextItem("Text", slide, x, y, 200, 60, 0);
-                slide.addElement(textItem);
+                MainFrame.getInstance()
+                        .getCommandManager()
+                        .executeCommand(new AddElementCommand(slide, textItem));
                 sv.startTextEditing(textItem); // odmah TextField
             }
         }

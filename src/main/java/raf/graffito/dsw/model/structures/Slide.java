@@ -52,17 +52,14 @@ public class Slide extends GraffNodeComposite implements Serializable, IPublishe
 
     public void addElement(ElementItem e) {
         elements.add(e);
+        notifySubscribers();
     }
 
     public void removeElement(ElementItem e) {
         elements.remove(e);
         selectedElements.remove(e);
         e.setSelected(false);
-
-        GraffTreeImpl tree = (GraffTreeImpl) MainFrame.getInstance().getGraffTree();
-        if (tree != null) {
-            tree.removeElementNode(e); // koristiš već postojeću metodu
-        }
+        notifySubscribers();
     }
 
     public void clearSelection() {

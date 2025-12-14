@@ -2,20 +2,18 @@ package raf.graffito.dsw.gui.swing.view;
 
 import lombok.Getter;
 import lombok.Setter;
+import raf.graffito.dsw.gui.swing.command.CommandManager;
 import raf.graffito.dsw.controller.ActionManager;
 import raf.graffito.dsw.core.ApplicationFramework;
 import raf.graffito.dsw.gui.swing.tree.GraffTree;
 import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
 import raf.graffito.dsw.gui.swing.message.MessageGenerator;
 import raf.graffito.dsw.gui.swing.message.TipPoruke;
-import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.observer.ISubscriber;
-import raf.graffito.dsw.prototype.ElementItem;
 import raf.graffito.dsw.state.AddState;
-import raf.graffito.dsw.state.DeleteState;
 import raf.graffito.dsw.view.PresentationView;
 import raf.graffito.dsw.view.ProjectView;
 import raf.graffito.dsw.view.SlideView;
@@ -45,6 +43,8 @@ public class MainFrame extends JFrame implements ISubscriber {
     private JButton btnRotateRightOverlay;
 
     private final Map<Project, ProjectView> projectViews = new HashMap<>();
+
+    private final CommandManager commandManager = new CommandManager();
 
     private MainFrame() {
         actionManager = new ActionManager();
@@ -94,6 +94,10 @@ public class MainFrame extends JFrame implements ISubscriber {
         infoPanel.add(lblPrez);
         infoPanel.add(lblProj);
         infoPanel.add(lblAuthor);
+
+        //ovde cemo scroll box za slike
+        JPanel imageBox = new JPanel();
+        imageBox.setLayout(new BoxLayout(imageBox, BoxLayout.Y_AXIS));
 
         JPanel maliToolBar = new JPanel();
         maliToolBar.setLayout(new BoxLayout(maliToolBar, BoxLayout.Y_AXIS));
@@ -151,6 +155,7 @@ public class MainFrame extends JFrame implements ISubscriber {
         maliToolBar.add(Box.createVerticalStrut(10));
 
         dp.add(infoPanel, BorderLayout.NORTH);
+        dp.add(imageBox, BorderLayout.CENTER);
         dp.add(maliToolBar, BorderLayout.SOUTH);
         dp.setPreferredSize(new Dimension(250, getHeight()));
 
