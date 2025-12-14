@@ -42,7 +42,6 @@ public class SlideView extends JPanel implements ISubscriber {
         if (!slide.getSubscribers().contains(this)) {
             slide.addSubscriber(this);
         }
-
         stateManager = new StateManager();
         currentState = stateManager.getCurrentState();
 

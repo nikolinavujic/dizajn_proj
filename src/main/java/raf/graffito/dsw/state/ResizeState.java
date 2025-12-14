@@ -1,5 +1,7 @@
 package raf.graffito.dsw.state;
 
+import raf.graffito.dsw.gui.swing.command.ResizeCommand;
+import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.prototype.ElementItem;
 import raf.graffito.dsw.view.SlideView;
 
@@ -15,6 +17,8 @@ public class ResizeState implements State {
 
     public static final int MIN_SIZE = 20;
 
+    private int x0, y0, w0, h0;
+
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
         selected = sv.getSlide().getSingleSelected();
@@ -27,6 +31,13 @@ public class ResizeState implements State {
         if (selected == null) return;
 
         activeHandle = getHandleAt(e.getX(), e.getY(), selected);
+        if (activeHandle == -1) return;
+
+        x0 = selected.getX();
+        y0 = selected.getY();
+        w0 = selected.getWidth();
+        h0 = selected.getHeight();
+
         prevX = e.getX();
         prevY = e.getY();
     }
@@ -48,6 +59,28 @@ public class ResizeState implements State {
 
     @Override
     public void mouseReleased(MouseEvent e, SlideView sv) {
+        if (selected == null || activeHandle == -1) return;
+
+        if (x0 != selected.getX() ||
+                y0 != selected.getY() ||
+                w0 != selected.getWidth() ||
+                h0 != selected.getHeight()) {
+
+            ResizeCommand cmd = new ResizeCommand(
+                    sv.getSlide(),
+                    selected,
+                    x0, y0, w0, h0,
+                    selected.getX(),
+                    selected.getY(),
+                    selected.getWidth(),
+                    selected.getHeight()
+            );
+
+            MainFrame.getInstance()
+                    .getCommandManager()
+                    .executeCommand(cmd);
+        }
+
         activeHandle = -1;
     }
 

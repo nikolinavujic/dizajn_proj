@@ -1,5 +1,7 @@
 package raf.graffito.dsw.state;
 
+import raf.graffito.dsw.gui.swing.command.RotateCommand;
+import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.prototype.ElementItem;
 import raf.graffito.dsw.view.SlideView;
 
@@ -7,6 +9,8 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 
 public class RotateState implements State {
+
+    private double startRotation;
 
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
@@ -44,15 +48,43 @@ public class RotateState implements State {
 
     public void rotateSelectedLeft(SlideView sv) {
         for (ElementItem el : sv.getSlide().getSelectedElements()) {
-            el.setRotation(el.getRotation() - 90);
+
+            double before = el.getRotation();
+            el.setRotation(startRotation - 90);
+
+            RotateCommand cmd = new RotateCommand(
+                    sv.getSlide(),
+                    el,
+                    before,
+                    el.getRotation()
+            );
+
+            MainFrame.getInstance()
+                    .getCommandManager()
+                    .executeCommand(cmd);
         }
+
         sv.repaint();
     }
 
     public void rotateSelectedRight(SlideView sv) {
         for (ElementItem el : sv.getSlide().getSelectedElements()) {
-            el.setRotation(el.getRotation() + 90);
+
+            double before = el.getRotation();
+            el.setRotation(startRotation + 90);
+
+            RotateCommand cmd = new RotateCommand(
+                    sv.getSlide(),
+                    el,
+                    before,
+                    el.getRotation()
+            );
+
+            MainFrame.getInstance()
+                    .getCommandManager()
+                    .executeCommand(cmd);
         }
+
         sv.repaint();
     }
 }

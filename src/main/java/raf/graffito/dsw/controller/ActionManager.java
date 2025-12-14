@@ -10,6 +10,8 @@ public class ActionManager {
     private NewNodeAction newNodeAction;
     private DeleteNodeAction deleteNodeAction;
     private ChangeNameAction changeNameAction;
+    private UndoAction undoAction;
+    private RedoAction redoAction;
 
     public ActionManager() {
         init();
@@ -21,5 +23,7 @@ public class ActionManager {
         newNodeAction = new NewNodeAction();
         deleteNodeAction = new DeleteNodeAction();
         changeNameAction = new ChangeNameAction();
+        undoAction = new UndoAction();
+        redoAction = new RedoAction();
     }
 }

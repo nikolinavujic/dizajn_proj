@@ -17,5 +17,7 @@ public class MyToolBar extends JToolBar {
         add(mainFrame.getActionManager().getNewNodeAction());
         add(mainFrame.getActionManager().getDeleteNodeAction());
         add(mainFrame.getActionManager().getChangeNameAction());
+        add(mainFrame.getActionManager().getUndoAction());
+        add(mainFrame.getActionManager().getRedoAction());
     }
 }

@@ -15,7 +15,6 @@ import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.model.structures.Workspace;
 import raf.graffito.dsw.prototype.ElementItem;
 import raf.graffito.dsw.view.PresentationView;
-import raf.graffito.dsw.view.ProjectView;
 import raf.graffito.dsw.view.SlideView;
 
 import javax.swing.*;
