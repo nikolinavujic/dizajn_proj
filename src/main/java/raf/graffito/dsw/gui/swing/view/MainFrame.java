@@ -9,6 +9,7 @@ import raf.graffito.dsw.gui.swing.tree.GraffTree;
 import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
 import raf.graffito.dsw.gui.swing.message.MessageGenerator;
 import raf.graffito.dsw.gui.swing.message.TipPoruke;
+import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
@@ -216,6 +217,10 @@ public class MainFrame extends JFrame implements ISubscriber {
     }
 
     public void addSlideTabs(Slide slide) {
+        if (!(slide.getParent() instanceof Project)) {
+            return;
+        }
+
         for (int i = 0; i < tabbedPane.getTabCount(); i++) {
             Component comp = tabbedPane.getComponentAt(i);
             if (comp instanceof SlideView sv && sv.getSlide() == slide) {
@@ -224,8 +229,10 @@ public class MainFrame extends JFrame implements ISubscriber {
                 return;
             }
         }
+
         SlideView slideV = new SlideView(slide);
         tabbedPane.addTab(slide.getNaziv(), slideV);
+        slideV.setTree((GraffTreeImpl) graffTree);
 
         if (slide.getParent() instanceof Project proj) {
             Color tabColor = proj.getAWTColor();
@@ -269,6 +276,25 @@ public class MainFrame extends JFrame implements ISubscriber {
             }
         }
     }
+
+    public void refreshProjectTabs(Project proj) {
+        tabbedPane.removeAll();
+
+        // project view (canvas / pozadina)
+        getOrCreateProjectView(proj);
+
+        for (GraffNode child : proj.getChildren()) {
+            if (child instanceof Presentation pres) {
+                addPresentationTabs(pres);
+            } else if (child instanceof Slide sl) {
+                addSlideTabs(sl);
+            }
+        }
+
+        updateProjectTabsColor(proj);
+    }
+
+
 
     public void setMg(MessageGenerator mg) {
         this.mg = mg;
