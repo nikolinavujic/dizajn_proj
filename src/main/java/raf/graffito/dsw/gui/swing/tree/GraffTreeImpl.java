@@ -110,37 +110,17 @@ public class GraffTreeImpl implements GraffTree {
                     // Double click on Project
                     // ---------------------------
                     if (gn instanceof Project proj) {
-                        if (frame.getCurrProject() != proj) {   // ako nije trenutno selektovan
+                        if (frame.getCurrProject() != proj) {
                             frame.setCurrProject(proj);
-                            frame.getTabbedPane().removeAll();  // briše stare tabove
+                            frame.refreshProjectTabs(proj);
 
-                            // Otvori ProjectView
-                            frame.getOrCreateProjectView(proj);
-
-                            // Dodaj Presentation tabove i Slide tabove
-                            for (GraffNode child : proj.getChildren()) {
-                                if (child instanceof Presentation pres) {
-                                    frame.addPresentationTabs(pres);
-                                } else if (child instanceof Slide sl) {
-                                    frame.addSlideTabs(sl);
-                                }
-                            }
-
-                            // Prikazi prvi slajd (ako postoji)
+                            // opcionalno: prikaži prvi slajd
                             for (GraffNode child : proj.getChildren()) {
                                 if (child instanceof Slide sl) {
                                     frame.showSlide(sl);
                                     break;
-                                } else if (child instanceof Presentation pres) {
-                                    if (!pres.getChildren().isEmpty()) {
-                                        frame.showSlide((Slide) pres.getChildren().get(0));
-                                        break;
-                                    }
                                 }
                             }
-
-                            // Ažuriraj boju tabova
-                            frame.updateProjectTabsColor(proj);
                         }
                     }
                     else if (gn instanceof Slide sl) {
@@ -156,21 +136,10 @@ public class GraffTreeImpl implements GraffTree {
 
                         if (frame.getCurrProject() != proj) {
                             frame.setCurrProject(proj);
-                            frame.getTabbedPane().removeAll();
-                            frame.getOrCreateProjectView(proj);
-
-                            for (GraffNode child : proj.getChildren()) {
-                                if (child instanceof Presentation p) {
-                                    frame.addPresentationTabs(p);
-                                } else if (child instanceof Slide s) {
-                                    frame.addSlideTabs(s);
-                                }
-                            }
+                            frame.refreshProjectTabs(proj);
                         }
+                        frame.showSlide(sl);
 
-                        if (parent instanceof Presentation) {
-                            frame.showSlide(sl);
-                        }
                     }
 
                 }
@@ -185,20 +154,54 @@ public class GraffTreeImpl implements GraffTree {
     // ------------------------------------------------------------------------
     public void addElementNode(Slide slide, ElementItem element) {
         if (slide == null || element == null || graffTreeView == null) return;
-        if (elementToTreeItem.containsKey(element)) return;
 
         SwingUtilities.invokeLater(() -> {
             DefaultTreeModel model = (DefaultTreeModel) graffTreeView.getModel();
             GraffTreeItem root = (GraffTreeItem) model.getRoot();
-            GraffTreeItem slideItem = findTreeItemForNode(root, slide);
+
+            // Pronađi ili kreiraj Slide node
+            GraffTreeItem slideItem = findOrCreateSlideTreeItemForModel(root, slide, model);
             if (slideItem == null) return;
 
+            // Proveri da li element već postoji
+            if (elementToTreeItem.containsKey(element)) return;
+
+            // Kreiraj i dodaj element node
             GraffTreeItem elementItem = new GraffTreeItem(element);
             model.insertNodeInto(elementItem, slideItem, slideItem.getChildCount());
-
             elementToTreeItem.put(element, elementItem);
+
             graffTreeView.scrollPathToVisible(new TreePath(elementItem.getPath()));
         });
+    }
+
+    private GraffTreeItem findOrCreateSlideTreeItemForModel(GraffTreeItem root, Slide slide, DefaultTreeModel model) {
+        GraffTreeItem slideItem = findTreeItemForNode(root, slide);
+        if (slideItem != null) return slideItem;
+
+        GraffNode parentNode = slide.getParent();
+        GraffTreeItem parentItem = findTreeItemForNode(root, parentNode);
+
+        if (parentItem == null) {
+            if (parentNode instanceof Project proj) {
+                parentItem = new GraffTreeItem(proj);
+                model.insertNodeInto(parentItem, root, root.getChildCount());
+            } else if (parentNode instanceof Presentation pres) {
+                Project proj = (Project) pres.getParent();
+                GraffTreeItem projItem = findTreeItemForNode(root, proj);
+                if (projItem == null) {
+                    projItem = new GraffTreeItem(proj);
+                    model.insertNodeInto(projItem, root, root.getChildCount());
+                }
+                parentItem = new GraffTreeItem(pres);
+                model.insertNodeInto(parentItem, projItem, projItem.getChildCount());
+            }
+        }
+
+        slideItem = new GraffTreeItem(slide);
+        model.insertNodeInto(slideItem, parentItem, parentItem.getChildCount());
+
+        return slideItem;
     }
 
     // ------------------------------------------------------------------------
@@ -211,8 +214,7 @@ public class GraffTreeImpl implements GraffTree {
             GraffTreeItem node = elementToTreeItem.remove(element);
             if (node != null) {
                 try {
-                    ((DefaultTreeModel) graffTreeView.getModel())
-                            .removeNodeFromParent(node);
+                    ((DefaultTreeModel) graffTreeView.getModel()).removeNodeFromParent(node);
                 } catch (Exception ignored) {}
                 SwingUtilities.updateComponentTreeUI(graffTreeView);
             }
@@ -242,6 +244,7 @@ public class GraffTreeImpl implements GraffTree {
     // ------------------------------------------------------------------------
     public void addChild(GraffTreeItem parent) {
         GraffNode node = parent.getGraffNode();
+        MainFrame frame = MainFrame.getInstance();
 
         if (node instanceof Slide) {
             ApplicationFramework.getInstance().getMessageGenerator()
@@ -253,6 +256,13 @@ public class GraffTreeImpl implements GraffTree {
             Slide slide = (Slide) createChild(node, "Slide");
             pres.addChild(slide);
             parent.add(new GraffTreeItem(slide));
+
+            Project proj = (Project) pres.getParent();
+            if (frame.getCurrProject() == proj) {
+                frame.addSlideTabs(slide);
+                frame.showSlide(slide);
+            }
+
             expandAndRefresh();
             return;
         }
@@ -273,6 +283,10 @@ public class GraffTreeImpl implements GraffTree {
                 Presentation pres = (Presentation) createChild(node, "Presentation");
                 pr.addChild(pres);
                 parent.add(new GraffTreeItem(pres));
+                if (frame.getCurrProject() == pr) {
+                    frame.refreshProjectTabs(pr);
+                }
+
             }
             expandAndRefresh();
             izbor.dispose();
@@ -285,6 +299,12 @@ public class GraffTreeImpl implements GraffTree {
                 Slide slide = (Slide) createChild(node, "Slide");
                 pr.addChild(slide);
                 parent.add(new GraffTreeItem(slide));
+
+
+                if (frame.getCurrProject() == pr) {
+                    frame.addSlideTabs(slide);
+                    frame.showSlide(slide);
+                }
             }
             expandAndRefresh();
             izbor.dispose();
@@ -358,8 +378,8 @@ public class GraffTreeImpl implements GraffTree {
             // ako je direktno u projektu !!!
             else if (slide.getParent() instanceof Project proj) {
                 proj.removeChild(slide);
+                removeSlideTab(frame, slide);
             }
-            removeSlideTab(frame, slide);
         }
 
         // ukloni iz stabla
@@ -456,6 +476,9 @@ public class GraffTreeImpl implements GraffTree {
 
                 Color selectedColor = new Color(r, g, b);
 
+                // -------------------------
+                // KREIRANJE PROJECT-A
+                // -------------------------
                 Project project = (Project) createChild(ws, "Project");
                 ws.addChild(project);
 
@@ -463,44 +486,45 @@ public class GraffTreeImpl implements GraffTree {
                 base = new ColorR(base, r);
                 base = new ColorG(base, g);
                 base = new ColorB(base, b);
-
                 project.setGraffColor(base);
 
-                boolean colorUsed = false;
+                // provera boje
                 for (GraffNode child : ws.getChildren()) {
-                    if (child instanceof Project existingProj && existingProj != project) {
-                        if (existingProj.getAWTColor().equals(selectedColor)) {
-                            colorUsed = true;
-                            break;
+                    if (child instanceof Project p && p != project) {
+                        if (p.getAWTColor().equals(selectedColor)) {
+                            ApplicationFramework.getInstance().getMessageGenerator()
+                                    .generisiPoruku(TipErrora.COLOR_ALREADY_USED.toString(), TipPoruke.GRESKA);
+                            return;
                         }
                     }
                 }
 
-                if (colorUsed) {
-                    ApplicationFramework.getInstance().getMessageGenerator()
-                            .generisiPoruku(TipErrora.COLOR_ALREADY_USED.toString(), TipPoruke.GRESKA);
-                    return;
-                }
+                // -------------------------
+                // DODAVANJE DECE
+                // -------------------------
+                GraffTreeItem projectItem = new GraffTreeItem(project);
 
                 if (type.equals("Presentation")) {
                     Presentation pres = (Presentation) createChild(project, "Presentation");
                     project.addChild(pres);
-
-                    GraffTreeItem projectItem = new GraffTreeItem(project);
                     projectItem.add(new GraffTreeItem(pres));
-                    parent.add(projectItem);
 
                 } else if (type.equals("Slide")) {
                     Slide slide = (Slide) createChild(project, "Slide");
                     project.addChild(slide);
-
-                    GraffTreeItem projectItem = new GraffTreeItem(project);
                     projectItem.add(new GraffTreeItem(slide));
-                    parent.add(projectItem);
                 }
+
+                // -------------------------
+                // SAMO DRVO
+                // -------------------------
+                parent.add(projectItem);
+                expandAndRefresh();
+
+                // ❗ NEMA OTVARANJA PROJEKTA
                 color.dispose();
 
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException ex) {
                 ApplicationFramework.getInstance().getMessageGenerator()
                         .generisiPoruku("Unesite validne vrednosti za RGB.", TipPoruke.GRESKA);
             }
@@ -516,6 +540,8 @@ public class GraffTreeImpl implements GraffTree {
         color.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         color.setVisible(true);
     }
+
+
 
     // ------------------------------------------------------------------------
     @Override

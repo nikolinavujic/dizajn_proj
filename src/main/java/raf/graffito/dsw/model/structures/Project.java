@@ -58,9 +58,6 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
             super.addChild(pres);
             nextPresentationNum++;
             notifySubscribers();
-
-            // automatski dodaj tab za prezentaciju
-            MainFrame.getInstance().addPresentationTabs(pres);
         } else if (child instanceof Slide slide) {
             // Broj slajda računamo samo u ovom projektu
             int slideNum = 1;
@@ -85,9 +82,6 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
             slide.setParent(this);
             super.addChild(slide);
             notifySubscribers();
-
-            // Dodaj tab automatski
-            MainFrame.getInstance().addSlideTabs(slide);
         }
     }
 
