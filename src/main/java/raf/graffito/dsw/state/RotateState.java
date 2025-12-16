@@ -11,6 +11,7 @@ import java.awt.event.MouseWheelEvent;
 public class RotateState implements State {
 
     private double startRotation;
+    private ElementItem selected;
 
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
@@ -32,6 +33,10 @@ public class RotateState implements State {
 
     @Override
     public void mouseHoldClick(MouseEvent e, SlideView sv) {
+        selected = sv.getSlide().getSingleSelected();
+        if (selected == null) return;
+
+        startRotation = selected.getRotation();
     }
 
     @Override
@@ -50,7 +55,7 @@ public class RotateState implements State {
         for (ElementItem el : sv.getSlide().getSelectedElements()) {
 
             double before = el.getRotation();
-            el.setRotation(startRotation - 90);
+            el.setRotation(before - 90);
 
             RotateCommand cmd = new RotateCommand(
                     sv.getSlide(),
@@ -71,7 +76,7 @@ public class RotateState implements State {
         for (ElementItem el : sv.getSlide().getSelectedElements()) {
 
             double before = el.getRotation();
-            el.setRotation(startRotation + 90);
+            el.setRotation(before + 90);
 
             RotateCommand cmd = new RotateCommand(
                     sv.getSlide(),
