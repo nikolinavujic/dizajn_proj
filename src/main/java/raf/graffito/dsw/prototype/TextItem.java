@@ -12,7 +12,6 @@ import java.awt.geom.AffineTransform;
 @Setter
 public class TextItem extends ElementItem {
     private String text = "Text";
-
     public TextItem(String type, Slide slide, int x, int y, int width, int height, double rotation) {
         super(type, slide, x, y, width, height, rotation);
     }

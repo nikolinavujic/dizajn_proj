@@ -26,7 +26,6 @@ public abstract class GraffNodeComposite extends GraffNode {
         }
     }
 
-
     @Override
     public GraffNode findByName(String name) {
         if (name != null && getName().equals(name)) {

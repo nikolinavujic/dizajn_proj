@@ -85,7 +85,6 @@ public class ResizeState implements State {
     @Override
     public void mouseWheelMoved(MouseWheelEvent e, SlideView sv) {
     }
-
     public Rectangle[] getHandleRectsFor(ElementItem el) {
         int x = el.getX();
         int y = el.getY();

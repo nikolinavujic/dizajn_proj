@@ -169,7 +169,6 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
     public Color getAWTColor() {
         return new Color(graffColor.getR(), graffColor.getG(), graffColor.getB());
     }
-
     @Override
     public String getColorRGB() {
         return graffColor.getColorRGB();

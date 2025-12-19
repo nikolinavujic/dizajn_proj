@@ -33,7 +33,6 @@ public class GraffTreeImpl implements GraffTree {
     private GraffTreeView graffTreeView;
 
     private final Map<ElementItem, GraffTreeItem> elementToTreeItem = new HashMap<>();
-
     public GraffTreeImpl() {
         Workspace workspace = ApplicationFramework.getInstance()
                 .getGraffRepository()
@@ -64,8 +63,25 @@ public class GraffTreeImpl implements GraffTree {
     // Refresh
     // ------------------------------------------------------------------------
     public void expandAndRefresh() {
-        graffTreeView.expandPath(graffTreeView.getSelectionPath());
-        SwingUtilities.updateComponentTreeUI(graffTreeView);
+        if (graffTreeView == null) return;
+
+        // 1️⃣ zapamti selekciju
+        TreePath selectedPath = graffTreeView.getSelectionPath();
+
+        DefaultTreeModel model =
+                (DefaultTreeModel) graffTreeView.getModel();
+
+        // 2️⃣ reload
+        model.reload();
+
+        // 3️⃣ proširi sve
+        expandAllNodes(graffTreeView);
+
+        // 4️⃣ vrati selekciju
+        if (selectedPath != null) {
+            graffTreeView.setSelectionPath(selectedPath);
+            graffTreeView.scrollPathToVisible(selectedPath);
+        }
     }
 
     @Override
@@ -317,6 +333,66 @@ public class GraffTreeImpl implements GraffTree {
 
         expandAllNodes(graffTreeView);
     }
+
+    // ------------------------------------------------------------------------
+// ADD PROJECT FROM LOAD
+// ------------------------------------------------------------------------
+    public void addLoadedProject(Project project) {
+        if (project == null || graffTreeView == null) return;
+
+        SwingUtilities.invokeLater(() -> {
+
+            elementToTreeItem.clear(); // 🔥 BITNO
+
+            DefaultTreeModel model =
+                    (DefaultTreeModel) graffTreeView.getModel();
+
+            GraffTreeItem root =
+                    (GraffTreeItem) model.getRoot();
+
+            GraffTreeItem projectItem = new GraffTreeItem(project);
+            model.insertNodeInto(projectItem, root, root.getChildCount());
+
+            for (GraffNode child : project.getChildren()) {
+
+                if (child instanceof Presentation pres) {
+                    GraffTreeItem presItem = new GraffTreeItem(pres);
+                    model.insertNodeInto(presItem, projectItem, projectItem.getChildCount());
+
+                    for (GraffNode presChild : pres.getChildren()) {
+                        if (presChild instanceof Slide slide) {
+
+                            GraffTreeItem slideItem = new GraffTreeItem(slide);
+                            model.insertNodeInto(slideItem, presItem, presItem.getChildCount());
+
+                            // ⭐⭐⭐ ELEMENTI
+                            for (ElementItem el : slide.getElements()) {
+                                GraffTreeItem elItem = new GraffTreeItem(el);
+                                model.insertNodeInto(elItem, slideItem, slideItem.getChildCount());
+                                elementToTreeItem.put(el, elItem);
+                            }
+                        }
+                    }
+                }
+
+                else if (child instanceof Slide slide) {
+                    GraffTreeItem slideItem = new GraffTreeItem(slide);
+                    model.insertNodeInto(slideItem, projectItem, projectItem.getChildCount());
+
+                    // ⭐⭐⭐ ELEMENTI
+                    for (ElementItem el : slide.getElements()) {
+                        GraffTreeItem elItem = new GraffTreeItem(el);
+                        model.insertNodeInto(elItem, slideItem, slideItem.getChildCount());
+                        elementToTreeItem.put(el, elItem);
+                    }
+                }
+            }
+
+            expandAndRefresh();
+        });
+    }
+
+
 
     // ------------------------------------------------------------------------
     // Delete Child

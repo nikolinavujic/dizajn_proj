@@ -12,6 +12,8 @@ public class ActionManager {
     private ChangeNameAction changeNameAction;
     private UndoAction undoAction;
     private RedoAction redoAction;
+    private SaveProjectAction saveProjectAction;
+    private LoadProjectAction loadProjectAction;
 
     public ActionManager() {
         init();
@@ -25,5 +27,7 @@ public class ActionManager {
         changeNameAction = new ChangeNameAction();
         undoAction = new UndoAction();
         redoAction = new RedoAction();
+        saveProjectAction = new SaveProjectAction();
+        loadProjectAction = new LoadProjectAction();
     }
 }

@@ -21,6 +21,7 @@ import raf.graffito.dsw.view.SlideView;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -38,10 +39,11 @@ public class MainFrame extends JFrame implements ISubscriber {
     private Presentation currPresentation;
     private Project currProject;
     private SlideView slideView;
+    private ProjectView projectView;
     private static MainFrame instance;
-
     private JButton btnRotateLeftOverlay;
     private JButton btnRotateRightOverlay;
+    private JFileChooser fileChooser;
 
     private final Map<Project, ProjectView> projectViews = new HashMap<>();
 
@@ -293,7 +295,6 @@ public class MainFrame extends JFrame implements ISubscriber {
 
         updateProjectTabsColor(proj);
     }
-
 
 
     public void setMg(MessageGenerator mg) {

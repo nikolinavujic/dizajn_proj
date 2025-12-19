@@ -1,10 +1,12 @@
 package raf.graffito.dsw.prototype;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.structures.Slide;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 
@@ -12,7 +14,8 @@ import java.awt.geom.AffineTransform;
 @Setter
 
 public class ImageItem extends ElementItem implements Prototype {
-    private Image image;
+    private transient Image image;
+    private String imagePath;
 
     public ImageItem(String type, Slide slide, int x, int y, int width, int height, double rotation) {
         super(type, slide, x, y, width, height, rotation);
@@ -57,5 +60,10 @@ public class ImageItem extends ElementItem implements Prototype {
     @Override
     public Prototype clone() {
         return new ImageItem(this.getType(), this.getSlide(), this.getX() + 4, this.getY() + 4, this.getWidth(), this.getHeight(), this.getRotation());
+    }
+    @JsonIgnore
+    public void loadImage() {
+        if (imagePath == null) return;
+        image = new ImageIcon(imagePath).getImage();
     }
 }

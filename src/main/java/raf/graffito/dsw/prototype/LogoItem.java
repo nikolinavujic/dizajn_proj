@@ -1,6 +1,5 @@
 package raf.graffito.dsw.prototype;
 
-import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.structures.Slide;
 
 import java.awt.*;
@@ -8,6 +7,7 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Path2D;
 
 public class LogoItem extends ElementItem implements Prototype {
+
     public LogoItem(String type, Slide slide, int x, int y, int width, int height, double rotation) {
         super(type, slide, x, y, width, height, rotation);
     }
@@ -49,4 +49,5 @@ public class LogoItem extends ElementItem implements Prototype {
     public Prototype clone() {
         return new LogoItem(this.getType(), this.getSlide(), this.getX() + 4, this.getY() + 4, this.getWidth(), this.getHeight(), this.getRotation());
     }
+
 }
