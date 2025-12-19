@@ -19,7 +19,6 @@ public abstract class ElementItem extends GraffLeaf implements Prototype {
     private double rotation;
     private boolean selected = false;
     private Slide slide;
-
     public ElementItem(String type, Slide slide, int x, int y, int width, int height, double rotation) {
         super(slide, type);
         this.x = x;
@@ -28,6 +27,7 @@ public abstract class ElementItem extends GraffLeaf implements Prototype {
         this.height = height;
         this.rotation = rotation;
         this.slide = slide;
+        this.type = type;
         this.setParent(null);
     }
 
@@ -55,7 +55,6 @@ public abstract class ElementItem extends GraffLeaf implements Prototype {
         x += dx;
         y += dy;
     }
-
     public Rectangle getRotatedBounds() {
         double theta = Math.toRadians(rotation);
 
@@ -86,5 +85,4 @@ public abstract class ElementItem extends GraffLeaf implements Prototype {
                 new Rectangle(x - size, y + h / 2 - size / 2, size, size)     // L
         };
     }
-
 }

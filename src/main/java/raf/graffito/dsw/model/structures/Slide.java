@@ -21,7 +21,6 @@ public class Slide extends GraffNodeComposite implements Serializable, IPublishe
     private final List<ISubscriber> subscribers = new ArrayList<>();
     private final List<ElementItem> elements = new ArrayList<>();
     private final List<ElementItem> selectedElements = new ArrayList<>();
-
     public Slide(GraffNode parent, String naziv) {
         super(parent, naziv);
         this.naziv = naziv;
@@ -90,4 +89,5 @@ public class Slide extends GraffNodeComposite implements Serializable, IPublishe
         if (selectedElements.isEmpty()) return null;
         return selectedElements.get(0);
     }
+
 }
