@@ -49,15 +49,7 @@ public class SelectState implements State {
 
     @Override
     public void mouseDragged(MouseEvent e, SlideView sv) {
-        if (lastDragPoint != null) {
-            int dx = e.getX() - lastDragPoint.x;
-            int dy = e.getY() - lastDragPoint.y;
-            for (ElementItem el : sv.getSlide().getSelectedElements()) {
-                el.moveBy(dx, dy);
-            }
-            lastDragPoint = e.getPoint();
-            sv.repaint();
-        } else if (startPoint != null) {
+        if (startPoint != null) {
             int x = Math.min(startPoint.x, e.getX());
             int y = Math.min(startPoint.y, e.getY());
             int w = Math.abs(startPoint.x - e.getX());

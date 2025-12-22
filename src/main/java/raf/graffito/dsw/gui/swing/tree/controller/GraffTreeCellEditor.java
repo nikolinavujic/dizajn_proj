@@ -121,12 +121,17 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
                 }
                 if (node instanceof Presentation pres) {
                     pres.setNaziv(novoIme);
-                } else {
+                }
+                else if (node instanceof Slide slide) {
+                    slide.setNaziv(novoIme);
+                }
+                else {
                     node.setName(novoIme);
                 }
 
                 DefaultTreeModel model = (DefaultTreeModel) MainFrame.getInstance().getGraffTree().getGraffTreeView().getModel();
                 model.nodeChanged(treeItem);
+                model.reload(treeItem);
                 izmena.dispose();
             });
 

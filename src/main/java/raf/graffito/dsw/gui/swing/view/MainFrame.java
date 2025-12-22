@@ -14,14 +14,19 @@ import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.observer.ISubscriber;
+import raf.graffito.dsw.prototype.ImageItem;
 import raf.graffito.dsw.state.AddState;
 import raf.graffito.dsw.view.PresentationView;
 import raf.graffito.dsw.view.ProjectView;
 import raf.graffito.dsw.view.SlideView;
+import raf.graffito.dsw.view.ImagePreviewPanel;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -44,6 +49,8 @@ public class MainFrame extends JFrame implements ISubscriber {
     private JButton btnRotateLeftOverlay;
     private JButton btnRotateRightOverlay;
     private JFileChooser fileChooser;
+    private ImagePreviewPanel imagePreviewPanel;
+
 
     private final Map<Project, ProjectView> projectViews = new HashMap<>();
 
@@ -86,8 +93,13 @@ public class MainFrame extends JFrame implements ISubscriber {
                 currPresentation = pv.getPresentation();
                 updateDpPanel(currPresentation);
                 slideView = pv.getCurrentSlideView();
+
+                if (slideView != null) {
+                    imagePreviewPanel.setSlide(slideView.getSlide());
+                }
             }
         });
+
 
         dp = new JPanel(new BorderLayout());
         JPanel infoPanel = new JPanel(new GridLayout(3, 1, 5, 5));
@@ -98,15 +110,56 @@ public class MainFrame extends JFrame implements ISubscriber {
         infoPanel.add(lblProj);
         infoPanel.add(lblAuthor);
 
-        //ovde cemo scroll box za slike
-        JPanel imageBox = new JPanel();
-        imageBox.setLayout(new BoxLayout(imageBox, BoxLayout.Y_AXIS));
+        // ===== IMAGE PREVIEW BOX =====
+        imagePreviewPanel = new ImagePreviewPanel();
+
+        JScrollPane imageScroll = new JScrollPane(imagePreviewPanel);
+        imageScroll.setPreferredSize(new Dimension(120, 0));
+        imageScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
         JPanel maliToolBar = new JPanel();
         maliToolBar.setLayout(new BoxLayout(maliToolBar, BoxLayout.Y_AXIS));
 
-        String[] btnNames = {"Add", "Select", "Resize", "Rotate", "Move", "Zoom", "Delete", "Duplicate"};
-        for (String name : btnNames) {
+        String[] addBtns = {"Add Image", "Add Logo", "Add Text"};
+        for (String name : addBtns) {
+            JButton btn = new JButton(name);
+            btn.setAlignmentX(Component.CENTER_ALIGNMENT);
+            maliToolBar.add(Box.createVerticalStrut(10));
+            maliToolBar.add(btn);
+
+            btn.addActionListener(e -> {
+                if (slideView == null) return;
+
+                slideView.getStateManager().setModeByName("add", slideView);
+                AddState addState = (AddState) slideView.getStateManager().getCurrentState();
+
+                switch (name) {
+                    case "Add Image" -> {
+                        addState.setAddMode("image");
+                        JFileChooser fc = new JFileChooser();
+                        if (fc.showOpenDialog(MainFrame.getInstance()) == JFileChooser.APPROVE_OPTION) {
+                            File selectedFile = fc.getSelectedFile();
+                            addState.setSelectedImageFile(selectedFile);
+                            ImageItem tempItem = new ImageItem("Image", null, 0, 0, 150, 120, 0); // slide ćemo dodati kasnije
+                            tempItem.setImage(new ImageIcon(selectedFile.getAbsolutePath()).getImage());
+                            tempItem.setImagePath(selectedFile.getAbsolutePath());
+                            addState.setTempImageItem(tempItem);
+
+                        } else {
+                            addState.setAddMode(null);
+                            addState.setTempImageItem(null);
+                        }
+                    }
+                    case "Add Logo" -> addState.setAddMode("logo");
+                    case "Add Text" -> addState.setAddMode("text");
+                }
+
+                slideView.hideOverlay();
+            });
+        }
+
+        String[] otherBtns = {"Select", "Resize", "Rotate", "Move", "Zoom", "Delete"};
+        for (String name : otherBtns) {
             JButton btn = new JButton(name);
             btn.setAlignmentX(Component.CENTER_ALIGNMENT);
             maliToolBar.add(Box.createVerticalStrut(10));
@@ -115,15 +168,6 @@ public class MainFrame extends JFrame implements ISubscriber {
             btn.addActionListener(e -> {
                 if (slideView == null) return;
                 switch (name) {
-                    case "Add" -> {
-                        slideView.getStateManager().setModeByName("add", slideView);
-
-                        // Ovo je NOVO: pita samo jednom šta želiš da dodaš
-                        AddState addState = (AddState) slideView.getStateManager().getCurrentState();
-                        addState.selectAddMode(MainFrame.getInstance());
-
-                        slideView.hideOverlay();
-                    }
                     case "Select" -> {
                         slideView.getStateManager().setModeByName("select", slideView);
                         slideView.hideOverlay();
@@ -148,17 +192,13 @@ public class MainFrame extends JFrame implements ISubscriber {
                         slideView.getStateManager().setModeByName("delete", slideView);
                         slideView.hideOverlay();
                     }
-                    case "Duplicate" -> {
-                        slideView.getStateManager().setModeByName("duplicate", slideView);
-                        slideView.hideOverlay();
-                    }
                 }
             });
         }
         maliToolBar.add(Box.createVerticalStrut(10));
 
         dp.add(infoPanel, BorderLayout.NORTH);
-        dp.add(imageBox, BorderLayout.CENTER);
+        dp.add(imageScroll, BorderLayout.CENTER);
         dp.add(maliToolBar, BorderLayout.SOUTH);
         dp.setPreferredSize(new Dimension(250, getHeight()));
 
@@ -236,6 +276,8 @@ public class MainFrame extends JFrame implements ISubscriber {
         tabbedPane.addTab(slide.getNaziv(), slideV);
         slideV.setTree((GraffTreeImpl) graffTree);
 
+        imagePreviewPanel.setSlide(slide);
+
         if (slide.getParent() instanceof Project proj) {
             Color tabColor = proj.getAWTColor();
             int newTabIndex = tabbedPane.getTabCount() - 1;
@@ -248,16 +290,21 @@ public class MainFrame extends JFrame implements ISubscriber {
 
     public void showSlide(Slide slide) {
         if (currPresentation == null) return;
+
         for (int i = 0; i < tabbedPane.getTabCount(); i++) {
             Component comp = tabbedPane.getComponentAt(i);
             if (comp instanceof PresentationView pv && pv.getPresentation() == slide.getParent()) {
                 tabbedPane.setSelectedComponent(pv);
                 pv.showSlide(slide);
                 currPresentation = pv.getPresentation();
+
+                imagePreviewPanel.setSlide(slide);
+
                 return;
             }
         }
     }
+
 
     public void updateDpPanel(Presentation presentation) {
         lblPrez.setText(" - Presentation: " + presentation.getNaziv());

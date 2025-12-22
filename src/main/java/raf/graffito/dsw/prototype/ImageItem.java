@@ -3,7 +3,6 @@ package raf.graffito.dsw.prototype;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
-import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.structures.Slide;
 
 import javax.swing.*;

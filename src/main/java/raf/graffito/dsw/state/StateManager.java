@@ -16,7 +16,6 @@ public class StateManager {
     private MoveState moveState;
     private ZoomState zoomState;
     private DeleteState deleteState;
-    private DuplicateState duplicateState;
 
     private String addMode = "image";
 
@@ -32,7 +31,6 @@ public class StateManager {
         moveState = new MoveState();
         zoomState = new ZoomState();
         deleteState = new DeleteState();
-        duplicateState = new DuplicateState();
         currentState = addState;
     }
 
@@ -51,7 +49,6 @@ public class StateManager {
             case "move" -> setCurrentState(moveState, sv);
             case "zoom" -> setCurrentState(zoomState, sv);
             case "delete" -> setCurrentState(deleteState, sv);
-            case "duplicate" -> setCurrentState(duplicateState, sv);
             default -> setCurrentState(selectState, sv);
         }
     }

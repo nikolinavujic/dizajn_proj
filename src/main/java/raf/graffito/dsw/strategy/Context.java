@@ -10,16 +10,20 @@ import java.awt.*;
 @Setter
 
 public class Context {
+
     private Strategy currStrategy;
 
-    private int activeHandle;
     private Rectangle startBounds;
+    private HandlePosition handle;
+
+    private double startRotation;
 
     public Context(Strategy strategy) {
         this.currStrategy = strategy;
+        this.handle = HandlePosition.NONE;
     }
 
-    public void executeStrategy(ElementItem item, Point start, Point current){
+    public void executeStrategy(ElementItem item, Point start, Point current) {
         if (currStrategy != null) {
             currStrategy.execute(item, this, start, current);
         }

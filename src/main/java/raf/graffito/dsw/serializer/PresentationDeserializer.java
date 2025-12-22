@@ -16,9 +16,7 @@ public class PresentationDeserializer extends StdDeserializer<Presentation> {
     }
 
     @Override
-    public Presentation deserialize(JsonParser p,
-                                    DeserializationContext ctxt)
-            throws IOException {
+    public Presentation deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
 
         JsonNode node = p.getCodec().readTree(p);
 
@@ -26,22 +24,26 @@ public class PresentationDeserializer extends StdDeserializer<Presentation> {
         if (parent == null)
             throw new IOException("Parent Project nije postavljen");
 
+        // 🔥 BITNO
         Presentation pres = new Presentation(
                 parent,
-                node.get("title").asText()
+                node.get("naziv").asText()
         );
 
-        // CHILDREN = SLIDES
-        for (JsonNode slideNode : node.get("children")) {
-            ctxt.setAttribute("parent", pres);
+        if (node.has("children")) {
+            for (JsonNode slideNode : node.get("children")) {
+                ctxt.setAttribute("parent", pres);
 
-            Slide slide = ctxt.readValue(
-                    slideNode.traverse(p.getCodec()),
-                    Slide.class
-            );
-            pres.addChild(slide);
+                Slide slide = ctxt.readValue(
+                        slideNode.traverse(p.getCodec()),
+                        Slide.class
+                );
+                slide.setParent(pres);
+                pres.getChildren().add(slide);
+            }
         }
 
         return pres;
     }
+
 }

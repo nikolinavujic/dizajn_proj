@@ -4,6 +4,7 @@ import raf.graffito.dsw.gui.swing.command.ResizeCommand;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.prototype.ElementItem;
 import raf.graffito.dsw.strategy.Context;
+import raf.graffito.dsw.strategy.HandlePosition;
 import raf.graffito.dsw.strategy.concretes.ResizeStrategy;
 import raf.graffito.dsw.view.SlideView;
 
@@ -14,7 +15,7 @@ import java.awt.event.MouseWheelEvent;
 public class ResizeState implements State {
 
     private ElementItem selected;
-    private int activeHandle = -1;
+    private HandlePosition activeHandle = HandlePosition.NONE;
 
     private int x0, y0, w0, h0;
     private Point startMouse;
@@ -35,7 +36,7 @@ public class ResizeState implements State {
         if (selected == null) return;
 
         activeHandle = getHandleAt(e.getX(), e.getY(), selected);
-        if (activeHandle == -1) return;
+        if (activeHandle == HandlePosition.NONE) return;
 
         x0 = selected.getX();
         y0 = selected.getY();
@@ -45,20 +46,22 @@ public class ResizeState implements State {
         startMouse = e.getPoint();
 
         ctx.setStartBounds(new Rectangle(x0, y0, w0, h0));
-        ctx.setActiveHandle(activeHandle);
+        ctx.setHandle(activeHandle);
     }
+
 
     @Override
     public void mouseDragged(MouseEvent e, SlideView sv) {
-        if (selected == null || activeHandle == -1) return;
+        if (selected == null || activeHandle == HandlePosition.NONE) return;
 
         ctx.executeStrategy(selected, startMouse, e.getPoint());
         sv.repaint();
     }
 
+
     @Override
     public void mouseReleased(MouseEvent e, SlideView sv) {
-        if (selected == null || activeHandle == -1) return;
+        if (selected == null || activeHandle == HandlePosition.NONE) return;
 
         if (x0 != selected.getX() ||
                 y0 != selected.getY() ||
@@ -79,12 +82,15 @@ public class ResizeState implements State {
                     .getCommandManager()
                     .executeCommand(cmd);
         }
-        activeHandle = -1;
+
+        activeHandle = HandlePosition.NONE;
     }
+
 
     @Override
     public void mouseWheelMoved(MouseWheelEvent e, SlideView sv) {
     }
+
     public Rectangle[] getHandleRectsFor(ElementItem el) {
         int x = el.getX();
         int y = el.getY();
@@ -104,11 +110,19 @@ public class ResizeState implements State {
         };
     }
 
-    private int getHandleAt(int mx, int my, ElementItem el) {
+    private HandlePosition getHandleAt(int mx, int my, ElementItem el) {
         Rectangle[] handles = getHandleRectsFor(el);
-        for (int i = 0; i < handles.length; i++) {
-            if (handles[i].contains(mx, my)) return i;
-        }
-        return -1;
+
+        if (handles[0].contains(mx, my)) return HandlePosition.NORTH_WEST;
+        if (handles[1].contains(mx, my)) return HandlePosition.NORTH;
+        if (handles[2].contains(mx, my)) return HandlePosition.NORTH_EAST;
+        if (handles[3].contains(mx, my)) return HandlePosition.EAST;
+        if (handles[4].contains(mx, my)) return HandlePosition.SOUTH_EAST;
+        if (handles[5].contains(mx, my)) return HandlePosition.SOUTH;
+        if (handles[6].contains(mx, my)) return HandlePosition.SOUTH_WEST;
+        if (handles[7].contains(mx, my)) return HandlePosition.WEST;
+
+        return HandlePosition.NONE;
     }
+
 }
