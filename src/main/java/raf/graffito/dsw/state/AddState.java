@@ -1,5 +1,6 @@
 package raf.graffito.dsw.state;
 
+import lombok.Setter;
 import raf.graffito.dsw.gui.swing.command.AddElementCommand;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.structures.Slide;
@@ -13,38 +14,15 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.io.File;
 
+
+@Setter
+
 public class AddState implements State {
 
     private String addMode = null; // "image", "logo", "text"
     private File selectedImageFile = null;
+    private ImageItem tempImageItem; // privremeni ImageItem sa učitanom slikom
 
-    public void selectAddMode(JFrame parent) {
-        String[] options = {"Slika", "Logo", "Tekst"};
-        int choice = JOptionPane.showOptionDialog(
-                parent,
-                "Šta želiš da dodaš?",
-                "Dodaj element",
-                JOptionPane.DEFAULT_OPTION,
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]
-        );
-
-        if (choice == 0) { // Slika
-            addMode = "image";
-            JFileChooser fc = new JFileChooser();
-            if (fc.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION) {
-                selectedImageFile = fc.getSelectedFile();
-            } else {
-                addMode = null;
-            }
-        } else if (choice == 1) { // Logo
-            addMode = "logo";
-        } else if (choice == 2) { // Tekst
-            addMode = "text";
-        }
-    }
 
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
@@ -59,9 +37,13 @@ public class AddState implements State {
                 if (selectedImageFile == null) return;
                 ImageItem item = new ImageItem("Image", slide, x, y, 150, 120, 0);
                 item.setImage(new ImageIcon(selectedImageFile.getAbsolutePath()).getImage());
+                item.setImagePath(selectedImageFile.getAbsolutePath()); // 🔥 postavi path!
+
                 MainFrame.getInstance()
                         .getCommandManager()
                         .executeCommand(new AddElementCommand(slide, item));
+
+                MainFrame.getInstance().getImagePreviewPanel().setSlide(slide);
             }
             case "logo" -> {
                 LogoItem logo = new LogoItem("Logo", slide, x, y, 120, 100, 0);

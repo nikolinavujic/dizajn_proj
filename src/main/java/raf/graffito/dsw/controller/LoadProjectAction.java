@@ -41,6 +41,17 @@ public class LoadProjectAction extends AbstractGraffAction {
 
         File file = chooser.getSelectedFile();
 
+        // Proveri da li fajl postoji
+        if (!file.exists()) {
+            ApplicationFramework.getInstance()
+                    .getMessageGenerator()
+                    .generisiPoruku(
+                            "Fajl ne postoji: " + file.getAbsolutePath(),
+                            TipPoruke.GRESKA
+                    );
+            return;
+        }
+
         try {
             Json json = new Json();
             Project project = json.loadProject(file);
@@ -72,10 +83,8 @@ public class LoadProjectAction extends AbstractGraffAction {
                 }
             }
 
-            // --------------------------------
-            // DODAJ U MODEL
-            // --------------------------------
-            ws.addChild(project);
+            project.setParent(null); // ako Workspace čuva parent, može biti null
+            ws.getChildren().add(project);
 
             // --------------------------------
             // DODAJ U TREE

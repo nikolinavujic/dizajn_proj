@@ -3,7 +3,6 @@ package raf.graffito.dsw.prototype;
 import lombok.Getter;
 import lombok.Setter;
 import raf.graffito.dsw.model.composite.GraffLeaf;
-import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.structures.Slide;
 
 import java.awt.*;
@@ -19,6 +18,7 @@ public abstract class ElementItem extends GraffLeaf implements Prototype {
     private double rotation;
     private boolean selected = false;
     private Slide slide;
+
     public ElementItem(String type, Slide slide, int x, int y, int width, int height, double rotation) {
         super(slide, type);
         this.x = x;

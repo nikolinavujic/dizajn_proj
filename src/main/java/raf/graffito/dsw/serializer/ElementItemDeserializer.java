@@ -18,9 +18,7 @@ public class ElementItemDeserializer extends StdDeserializer<ElementItem> {
     }
 
     @Override
-    public ElementItem deserialize(JsonParser p,
-                                   DeserializationContext ctxt)
-            throws IOException {
+    public ElementItem deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
 
         JsonNode node = p.getCodec().readTree(p);
 
@@ -61,6 +59,7 @@ public class ElementItemDeserializer extends StdDeserializer<ElementItem> {
                 // 🔥 KLJUČNA STVAR KOJA TI JE FALILA
                 if (node.has("imagePath")) {
                     img.setImagePath(node.get("imagePath").asText());
+                    img.loadImage(); // 🔥 učitaj image iz imagePath
                 }
 
                 element = img;

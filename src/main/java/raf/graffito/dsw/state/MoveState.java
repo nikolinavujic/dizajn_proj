@@ -3,16 +3,21 @@ package raf.graffito.dsw.state;
 import raf.graffito.dsw.gui.swing.command.MoveCommand;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.prototype.ElementItem;
+import raf.graffito.dsw.strategy.Context;
+import raf.graffito.dsw.strategy.concretes.MoveStrategy;
 import raf.graffito.dsw.view.SlideView;
 
 import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MoveState implements State {
-    private Point lastPoint = null;
 
-    private int startX, startY;
+    // mapira svaki selektovani element na njegov Context
+    private Map<ElementItem, Context> elementContexts = new HashMap<>();
+    private Point startMouse;
 
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
@@ -21,52 +26,62 @@ public class MoveState implements State {
 
     @Override
     public void mouseHoldClick(MouseEvent e, SlideView sv) {
-        if (!sv.getSlide().getSelectedElements().isEmpty()) {
-            lastPoint = e.getPoint();
+        if (sv.getSlide().getSelectedElements().isEmpty()) return;
 
-            ElementItem el = sv.getSlide().getSelectedElements().get(0);
-            startX = el.getX();
-            startY = el.getY();
+        startMouse = e.getPoint();
+        elementContexts.clear();
+
+        // za svaki selektovani element kreiramo Context
+        for (ElementItem el : sv.getSlide().getSelectedElements()) {
+            Context ctx = new Context(new MoveStrategy());
+            ctx.setStartBounds(new Rectangle(el.getX(), el.getY(), el.getWidth(), el.getHeight()));
+            elementContexts.put(el, ctx);
         }
     }
 
     @Override
     public void mouseDragged(MouseEvent e, SlideView sv) {
-        if (lastPoint == null) return;
+        if (elementContexts.isEmpty()) return;
 
-        int dx = e.getX() - lastPoint.x;
-        int dy = e.getY() - lastPoint.y;
+        for (Map.Entry<ElementItem, Context> entry : elementContexts.entrySet()) {
+            ElementItem el = entry.getKey();
+            Context ctx = entry.getValue();
 
-        for (ElementItem el : sv.getSlide().getSelectedElements()) {
-            el.moveBy(dx, dy);
+            ctx.executeStrategy(el, startMouse, e.getPoint());
         }
 
-        lastPoint = e.getPoint();
         sv.repaint();
     }
 
     @Override
     public void mouseReleased(MouseEvent e, SlideView sv) {
-        if (lastPoint == null) return;
+        if (elementContexts.isEmpty()) return;
 
-        ElementItem el = sv.getSlide().getSelectedElements().get(0);
+        for (Map.Entry<ElementItem, Context> entry : elementContexts.entrySet()) {
+            ElementItem el = entry.getKey();
+            Context ctx = entry.getValue();
 
-        // ako se ništa nije promenilo – ne pravimo command
-        if (startX != el.getX() || startY != el.getY()) {
+            Rectangle start = ctx.getStartBounds();
+            int startX = start.x;
+            int startY = start.y;
+            int endX = el.getX();
+            int endY = el.getY();
 
-            MoveCommand cmd = new MoveCommand(
-                    sv.getSlide(),
-                    el,
-                    startX, startY,
-                    el.getX(), el.getY()
-            );
+            if (startX != endX || startY != endY) {
+                MoveCommand cmd = new MoveCommand(
+                        sv.getSlide(),
+                        el,
+                        startX, startY,
+                        endX, endY
+                );
 
-            MainFrame.getInstance()
-                    .getCommandManager()
-                    .executeCommand(cmd);
+                MainFrame.getInstance()
+                        .getCommandManager()
+                        .executeCommand(cmd);
+            }
         }
 
-        lastPoint = null;
+        elementContexts.clear();
     }
 
     @Override

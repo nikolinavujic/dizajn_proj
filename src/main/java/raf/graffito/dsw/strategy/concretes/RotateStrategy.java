@@ -14,8 +14,9 @@ public class RotateStrategy implements Strategy {
 
         double a1 = Math.atan2(startMouse.y - center.y, startMouse.x - center.x);
         double a2 = Math.atan2(currentMouse.y - center.y, currentMouse.x - center.x);
+
         double delta = Math.toDegrees(a2 - a1);
 
-        item.setRotation(delta); // ili dodaj na postojeću rotaciju
+        item.setRotation(ctx.getStartRotation() + delta);
     }
 }

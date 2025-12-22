@@ -7,7 +7,6 @@ import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.prototype.ElementItem;
-import raf.graffito.dsw.json.deserializer.ProjectDeserializer;
 import raf.graffito.dsw.prototype.ImageItem;
 
 import java.io.File;

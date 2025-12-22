@@ -3,15 +3,22 @@ package raf.graffito.dsw.state;
 import raf.graffito.dsw.gui.swing.command.RotateCommand;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.prototype.ElementItem;
+import raf.graffito.dsw.strategy.Context;
+import raf.graffito.dsw.strategy.concretes.RotateStrategy;
 import raf.graffito.dsw.view.SlideView;
 
+import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 
 public class RotateState implements State {
 
-    private double startRotation;
     private ElementItem selected;
+
+    private double startRotation;
+    private Point startMouse;
+
+    private Context ctx = new Context(new RotateStrategy());
 
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
@@ -33,10 +40,6 @@ public class RotateState implements State {
 
     @Override
     public void mouseHoldClick(MouseEvent e, SlideView sv) {
-        selected = sv.getSlide().getSingleSelected();
-        if (selected == null) return;
-
-        startRotation = selected.getRotation();
     }
 
     @Override

@@ -15,12 +15,12 @@ public class PresentationSerializer extends StdSerializer<Presentation> {
     }
 
     @Override
-    public void serialize(Presentation pres, JsonGenerator gen,
-                          SerializerProvider provider) throws IOException {
+    public void serialize(Presentation pres, JsonGenerator gen, SerializerProvider provider) throws IOException {
 
         gen.writeStartObject();
         gen.writeStringField("type", "presentation");
-        gen.writeStringField("title", pres.getNaziv());
+
+        gen.writeStringField("naziv", pres.getNaziv());
 
         gen.writeArrayFieldStart("children");
         for (GraffNode slide : pres.getChildren()) {

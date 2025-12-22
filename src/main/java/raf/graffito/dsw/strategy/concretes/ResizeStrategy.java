@@ -1,6 +1,7 @@
 package raf.graffito.dsw.strategy.concretes;
 
 import raf.graffito.dsw.strategy.Context;
+import raf.graffito.dsw.strategy.HandlePosition;
 import raf.graffito.dsw.strategy.Strategy;
 import raf.graffito.dsw.prototype.ElementItem;
 
@@ -11,64 +12,73 @@ public class ResizeStrategy implements Strategy {
     public static final int MIN_SIZE = 20;
 
     @Override
-    public void execute(ElementItem item, Context ctx, Point startMouse, Point currentMouse) {
+    public void execute(ElementItem item,
+                        Context ctx,
+                        Point startMouse,
+                        Point currentMouse) {
 
-        Rectangle r = ctx.getStartBounds();
-        int dx = currentMouse.x - startMouse.x;
-        int dy = currentMouse.y - startMouse.y;
+        Rectangle start = ctx.getStartBounds();
+        HandlePosition handle = ctx.getHandle();
 
-        int x = r.x;
-        int y = r.y;
-        int w = r.width;
-        int h = r.height;
+        double dx = currentMouse.x - startMouse.x;
+        double dy = currentMouse.y - startMouse.y;
 
-        int handle = ctx.getActiveHandle();
+        double angle = Math.toRadians(item.getRotation());
+
+        double localDx =  dx * Math.cos(angle) + dy * Math.sin(angle);
+        double localDy = -dx * Math.sin(angle) + dy * Math.cos(angle);
+
+        int x = start.x;
+        int y = start.y;
+        int w = start.width;
+        int h = start.height;
 
         switch (handle) {
-            case 0: // TOP-LEFT
-                x += dx;  y += dy;
-                w -= dx;  h -= dy;
-                break;
-            case 1: // TOP
-                y += dy;  h -= dy;
-                break;
-            case 2: // TOP-RIGHT
-                w += dx;
-                y += dy;  h -= dy;
-                break;
-            case 3: // RIGHT
-                w += dx;
-                break;
-            case 4: // BOTTOM-RIGHT
-                w += dx;  h += dy;
-                break;
-            case 5: // BOTTOM
-                h += dy;
-                break;
-            case 6: // BOTTOM-LEFT
-                x += dx;
-                w -= dx;  h += dy;
-                break;
-            case 7: // LEFT
-                x += dx;
-                w -= dx;
-                break;
+
+            case EAST -> w += localDx;
+            case SOUTH -> h += localDy;
+
+            case SOUTH_EAST -> {
+                w += localDx;
+                h += localDy;
+            }
+
+            case WEST -> {
+                x += localDx;
+                w -= localDx;
+            }
+
+            case NORTH -> {
+                y += localDy;
+                h -= localDy;
+            }
+
+            case NORTH_WEST -> {
+                x += localDx;
+                y += localDy;
+                w -= localDx;
+                h -= localDy;
+            }
+
+            case NORTH_EAST -> {
+                y += localDy;
+                w += localDx;
+                h -= localDy;
+            }
+
+            case SOUTH_WEST -> {
+                x += localDx;
+                w -= localDx;
+                h += localDy;
+            }
+
+            default -> {
+                return; // NONE ili ROTATE
+            }
         }
 
-        // 🔒 ANCHORED MIN SIZE
-        if (w < MIN_SIZE) {
-            if (handle == 0 || handle == 6 || handle == 7) {
-                x -= (MIN_SIZE - w);
-            }
-            w = MIN_SIZE;
-        }
-
-        if (h < MIN_SIZE) {
-            if (handle == 0 || handle == 1 || handle == 2) {
-                y -= (MIN_SIZE - h);
-            }
-            h = MIN_SIZE;
-        }
+        if (w < MIN_SIZE) w = MIN_SIZE;
+        if (h < MIN_SIZE) h = MIN_SIZE;
 
         item.setX(x);
         item.setY(y);
@@ -76,3 +86,4 @@ public class ResizeStrategy implements Strategy {
         item.setHeight(h);
     }
 }
+

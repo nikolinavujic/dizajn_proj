@@ -65,19 +65,15 @@ public class GraffTreeImpl implements GraffTree {
     public void expandAndRefresh() {
         if (graffTreeView == null) return;
 
-        // 1️⃣ zapamti selekciju
         TreePath selectedPath = graffTreeView.getSelectionPath();
 
         DefaultTreeModel model =
                 (DefaultTreeModel) graffTreeView.getModel();
 
-        // 2️⃣ reload
         model.reload();
 
-        // 3️⃣ proširi sve
         expandAllNodes(graffTreeView);
 
-        // 4️⃣ vrati selekciju
         if (selectedPath != null) {
             graffTreeView.setSelectionPath(selectedPath);
             graffTreeView.scrollPathToVisible(selectedPath);
@@ -134,6 +130,7 @@ public class GraffTreeImpl implements GraffTree {
                             for (GraffNode child : proj.getChildren()) {
                                 if (child instanceof Slide sl) {
                                     frame.showSlide(sl);
+                                    frame.getImagePreviewPanel().setSlide(sl);
                                     break;
                                 }
                             }
@@ -155,7 +152,7 @@ public class GraffTreeImpl implements GraffTree {
                             frame.refreshProjectTabs(proj);
                         }
                         frame.showSlide(sl);
-
+                        frame.getImagePreviewPanel().setSlide(sl);
                     }
 
                 }
@@ -320,6 +317,7 @@ public class GraffTreeImpl implements GraffTree {
                 if (frame.getCurrProject() == pr) {
                     frame.addSlideTabs(slide);
                     frame.showSlide(slide);
+                    frame.getImagePreviewPanel().setSlide(slide);
                 }
             }
             expandAndRefresh();
@@ -342,13 +340,11 @@ public class GraffTreeImpl implements GraffTree {
 
         SwingUtilities.invokeLater(() -> {
 
-            elementToTreeItem.clear(); // 🔥 BITNO
+            elementToTreeItem.clear();
 
-            DefaultTreeModel model =
-                    (DefaultTreeModel) graffTreeView.getModel();
+            DefaultTreeModel model = (DefaultTreeModel) graffTreeView.getModel();
 
-            GraffTreeItem root =
-                    (GraffTreeItem) model.getRoot();
+            GraffTreeItem root = (GraffTreeItem) model.getRoot();
 
             GraffTreeItem projectItem = new GraffTreeItem(project);
             model.insertNodeInto(projectItem, root, root.getChildCount());
@@ -365,7 +361,6 @@ public class GraffTreeImpl implements GraffTree {
                             GraffTreeItem slideItem = new GraffTreeItem(slide);
                             model.insertNodeInto(slideItem, presItem, presItem.getChildCount());
 
-                            // ⭐⭐⭐ ELEMENTI
                             for (ElementItem el : slide.getElements()) {
                                 GraffTreeItem elItem = new GraffTreeItem(el);
                                 model.insertNodeInto(elItem, slideItem, slideItem.getChildCount());
@@ -379,7 +374,6 @@ public class GraffTreeImpl implements GraffTree {
                     GraffTreeItem slideItem = new GraffTreeItem(slide);
                     model.insertNodeInto(slideItem, projectItem, projectItem.getChildCount());
 
-                    // ⭐⭐⭐ ELEMENTI
                     for (ElementItem el : slide.getElements()) {
                         GraffTreeItem elItem = new GraffTreeItem(el);
                         model.insertNodeInto(elItem, slideItem, slideItem.getChildCount());
@@ -387,12 +381,10 @@ public class GraffTreeImpl implements GraffTree {
                     }
                 }
             }
-
+            model.reload();
             expandAndRefresh();
         });
     }
-
-
 
     // ------------------------------------------------------------------------
     // Delete Child
@@ -597,7 +589,6 @@ public class GraffTreeImpl implements GraffTree {
                 parent.add(projectItem);
                 expandAndRefresh();
 
-                // ❗ NEMA OTVARANJA PROJEKTA
                 color.dispose();
 
             } catch (NumberFormatException ex) {
@@ -616,8 +607,6 @@ public class GraffTreeImpl implements GraffTree {
         color.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         color.setVisible(true);
     }
-
-
 
     // ------------------------------------------------------------------------
     @Override

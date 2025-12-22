@@ -17,39 +17,32 @@ public class SlideDeserializer extends StdDeserializer<Slide> {
     }
 
     @Override
-    public Slide deserialize(JsonParser p,
-                             DeserializationContext ctxt)
-            throws IOException {
-
+    public Slide deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
         JsonNode node = p.getCodec().readTree(p);
 
-        Object parentObj = ctxt.getAttribute("parent");
-        Slide slide;
+        String naziv = node.get("naziv").asText(); // naziv pre nego što kreiraš slide
 
+        Object parentObj = ctxt.getAttribute("parent");
+        if (parentObj == null)
+            throw new IOException("Parent za slide nije postavljen");
+
+        Slide slide;
         if (parentObj instanceof Presentation pres) {
-            slide = new Slide(pres, node.get("title").asText());
+            slide = new Slide(pres, naziv);
         } else if (parentObj instanceof Project proj) {
-            slide = new Slide(proj, node.get("title").asText());
+            slide = new Slide(proj, naziv);
         } else {
             throw new IOException("Nevalidan parent za Slide");
         }
 
-        // ELEMENTI
+        // deserializacija elemenata
         if (node.has("elements")) {
             for (JsonNode elNode : node.get("elements")) {
-
-                // ⬇⬇⬇ OVO JE KLJUČ
-                ctxt.setAttribute("parent", slide);
-
-                ElementItem el = ctxt.readValue(
-                        elNode.traverse(p.getCodec()),
-                        ElementItem.class
-                );
-
+                ctxt.setAttribute("parent", slide); // postavi parent za elemente
+                ElementItem el = ctxt.readValue(elNode.traverse(p.getCodec()), ElementItem.class);
                 slide.addElement(el);
             }
         }
-
 
         return slide;
     }

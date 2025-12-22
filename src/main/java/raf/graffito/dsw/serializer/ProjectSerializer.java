@@ -15,15 +15,21 @@ public class ProjectSerializer extends StdSerializer<Project> {
     }
 
     @Override
-    public void serialize(Project project,
-                          JsonGenerator gen,
-                          SerializerProvider provider) throws IOException {
+    public void serialize(Project project, JsonGenerator gen, SerializerProvider provider) throws IOException {
 
         gen.writeStartObject();
 
         gen.writeStringField("type", "project");
         gen.writeStringField("title", project.getTitle());
         gen.writeStringField("author", project.getAuthor());
+
+        if (project.getGraffColor() != null) {
+            gen.writeObjectFieldStart("graffColor");
+            gen.writeNumberField("r", project.getR());
+            gen.writeNumberField("g", project.getG());
+            gen.writeNumberField("b", project.getB());
+            gen.writeEndObject();
+        }
 
         gen.writeArrayFieldStart("children");
         for (GraffNode child : project.getChildren()) {

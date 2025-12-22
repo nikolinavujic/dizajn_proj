@@ -1,8 +1,16 @@
 package raf.graffito.dsw.strategy;
 
 public enum HandlePosition {
-    TOP_LEFT, TOP, TOP_RIGHT,
-    LEFT, RIGHT,
-    BOTTOM_LEFT, BOTTOM, BOTTOM_RIGHT
+    NORTH_WEST,
+    NORTH,
+    NORTH_EAST,
+    EAST,
+    SOUTH_EAST,
+    SOUTH,
+    SOUTH_WEST,
+    WEST,
+    ROTATE,
+    NONE
 }
+
 
