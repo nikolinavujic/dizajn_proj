@@ -12,8 +12,12 @@ public class ActionManager {
     private ChangeNameAction changeNameAction;
     private UndoAction undoAction;
     private RedoAction redoAction;
+    private SaveAsProjectAction saveAsProjectAction;
     private SaveProjectAction saveProjectAction;
     private LoadProjectAction loadProjectAction;
+    private SaveTemplateAction saveTemplateAction;
+    private LoadTemplateAction loadTemplateAction;
+
 
     public ActionManager() {
         init();
@@ -27,7 +31,10 @@ public class ActionManager {
         changeNameAction = new ChangeNameAction();
         undoAction = new UndoAction();
         redoAction = new RedoAction();
+        saveAsProjectAction = new SaveAsProjectAction();
         saveProjectAction = new SaveProjectAction();
         loadProjectAction = new LoadProjectAction();
+        saveTemplateAction = new SaveTemplateAction();
+        loadTemplateAction = new LoadTemplateAction();
     }
 }

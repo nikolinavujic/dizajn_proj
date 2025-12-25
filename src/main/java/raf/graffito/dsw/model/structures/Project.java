@@ -30,6 +30,7 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
     private GraffColor graffColor;
     private int nextPresentationNum = 1;
     private int nextSlideNum = 1;
+    private String filePath;
     private final List<ISubscriber> subscribers = new ArrayList<>();
 
     public Project(GraffNode parent, String title, String author) {

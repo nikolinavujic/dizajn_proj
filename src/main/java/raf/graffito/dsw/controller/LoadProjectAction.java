@@ -55,6 +55,7 @@ public class LoadProjectAction extends AbstractGraffAction {
         try {
             Json json = new Json();
             Project project = json.loadProject(file);
+            project.setFilePath(file.getAbsolutePath());
 
             if (project == null) {
                 ApplicationFramework.getInstance()

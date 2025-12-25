@@ -1,17 +1,17 @@
 package raf.graffito.dsw.controller;
+
 import raf.graffito.dsw.core.ApplicationFramework;
 import raf.graffito.dsw.gui.swing.message.TipPoruke;
 import raf.graffito.dsw.gui.swing.tree.model.GraffTreeItem;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.structures.Project;
-import raf.graffito.dsw.serializer.ProjectSerializer;
 import raf.graffito.dsw.serializer.Json;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.io.File;
-import java.util.Objects;
+
 
 public class SaveProjectAction extends AbstractGraffAction {
 
@@ -39,13 +39,20 @@ public class SaveProjectAction extends AbstractGraffAction {
             return;
         }
 
-        JFileChooser chooser = new JFileChooser();
-        if (chooser.showSaveDialog(MainFrame.getInstance()) != JFileChooser.APPROVE_OPTION)
-            return;
-
-        File file = chooser.getSelectedFile();
-
         try {
+            File file;
+
+            if (project.getFilePath() != null) {
+                file = new File(project.getFilePath());
+            }
+            else {
+                JFileChooser chooser = new JFileChooser();
+                if (chooser.showSaveDialog(MainFrame.getInstance()) != JFileChooser.APPROVE_OPTION)
+                    return;
+
+                file = chooser.getSelectedFile();
+                project.setFilePath(file.getAbsolutePath());
+            }
             Json json = new Json();
             json.saveProject(file, project);
 
@@ -63,4 +70,3 @@ public class SaveProjectAction extends AbstractGraffAction {
         }
     }
 }
-

@@ -415,9 +415,14 @@ public class GraffTreeImpl implements GraffTree {
 
             frame.removeProjectView(proj);
 
-            // obriši iz workspace modela
-            if (proj.getParent() instanceof Workspace ws)
-                ws.removeChild(proj);
+            Workspace ws = ApplicationFramework.getInstance()
+                    .getGraffRepository()
+                    .getWorkspace();
+
+            ws.removeChild(proj);
+
+            proj.setParent(null);
+
         }
 
         // PRESENTATION DELETE
