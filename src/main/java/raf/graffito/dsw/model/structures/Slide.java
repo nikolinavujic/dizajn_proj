@@ -1,6 +1,7 @@
 package raf.graffito.dsw.model.structures;
 
 import lombok.Getter;
+import lombok.Setter;
 import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.composite.GraffNode;
@@ -18,6 +19,8 @@ import java.util.List;
 public class Slide extends GraffNodeComposite implements Serializable, IPublisher {
 
     private String naziv;
+    private int width = 800;
+    private int height = 600;
     private final List<ISubscriber> subscribers = new ArrayList<>();
     private final List<ElementItem> elements = new ArrayList<>();
     private final List<ElementItem> selectedElements = new ArrayList<>();

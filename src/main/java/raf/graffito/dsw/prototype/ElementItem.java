@@ -14,7 +14,7 @@ import java.awt.geom.Point2D;
 public abstract class ElementItem extends GraffLeaf implements Prototype {
 
     private String type;
-    private int x, y, width, height;
+    private int x, y, width, height, initialWidth, initialHeight;
     private double rotation;
     private boolean selected = false;
     private Slide slide;
@@ -29,6 +29,8 @@ public abstract class ElementItem extends GraffLeaf implements Prototype {
         this.slide = slide;
         this.type = type;
         this.setParent(null);
+        this.initialWidth = width;
+        this.initialHeight = height;
     }
 
     public abstract void draw(Graphics2D g2, double zoom);

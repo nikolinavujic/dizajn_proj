@@ -18,3 +18,181 @@
 [GRESKA][14.12.2025. 01:57]NODE_NOT_SELECTED
 [GRESKA][14.12.2025. 16:15]NODE_NOT_SELECTED
 [GRESKA][14.12.2025. 17:01]Unesite validne vrednosti za RGB.
+[GRESKA][16.12.2025. 22:01]Save failed.
+[GRESKA][16.12.2025. 22:07]Save failed.
+[GRESKA][16.12.2025. 22:10]Save failed.
+[GRESKA][16.12.2025. 22:11]RGB mora biti u opsegu 0-255.
+[GRESKA][16.12.2025. 22:11]Save failed.
+[GRESKA][16.12.2025. 22:37]SLIDE_CANT_HAVE_SLIDE
+[OBAVESTENJE][16.12.2025. 22:45]Project saved successfully.
+[OBAVESTENJE][16.12.2025. 22:45]Project loaded successfully.
+[OBAVESTENJE][16.12.2025. 22:45]Project loaded successfully.
+[OBAVESTENJE][16.12.2025. 22:57]Project saved successfully.
+[OBAVESTENJE][16.12.2025. 22:57]Project loaded successfully.
+[OBAVESTENJE][16.12.2025. 22:58]Project saved successfully.
+[OBAVESTENJE][16.12.2025. 23:00]Project saved successfully.
+[GRESKA][17.12.2025. 02:07]NODE_NOT_SELECTED
+[GRESKA][17.12.2025. 14:18]NODE_CANNOT_BE_DRAGGED
+[OBAVESTENJE][17.12.2025. 14:18]Projekat je obrisan jer nema vise sadrzaja!
+[OBAVESTENJE][17.12.2025. 15:43]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 15:44]Workspace je uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 15:44]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 15:48]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 15:49]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 15:51]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 15:51]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 15:54]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 15:56]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 16:00]Workspace uspešno sačuvan.
+[GRESKA][17.12.2025. 16:09]NODE_NOT_SELECTED
+[OBAVESTENJE][17.12.2025. 16:09]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 16:09]Projekat je obrisan jer nema vise sadrzaja!
+[OBAVESTENJE][17.12.2025. 16:14]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 16:20]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 16:24]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 16:26]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 16:55]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 16:55]Projekat je obrisan jer nema vise sadrzaja!
+[OBAVESTENJE][17.12.2025. 17:01]Workspace uspešno sačuvan.
+[GRESKA][17.12.2025. 17:41]NODE_NOT_SELECTED
+[OBAVESTENJE][17.12.2025. 17:42]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 18:05]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 18:09]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 18:09]Workspace uspešno učitan.
+[OBAVESTENJE][17.12.2025. 18:09]Workspace uspešno učitan.
+[OBAVESTENJE][17.12.2025. 18:09]Workspace uspešno učitan.
+[OBAVESTENJE][17.12.2025. 18:22]Workspace uspešno sačuvan.
+[OBAVESTENJE][17.12.2025. 18:22]Workspace uspešno učitan.
+[GRESKA][18.12.2025. 20:50]Mora biti selektovan projekat u stablu
+[GRESKA][18.12.2025. 20:50]Mora biti selektovan projekat u stablu
+[GRESKA][19.12.2025. 18:33]Morate selektovati projekat.
+[OBAVESTENJE][19.12.2025. 18:33]Projekat uspešno sačuvan.
+[GRESKA][19.12.2025. 18:34]Greška pri učitavanju projekta.
+[OBAVESTENJE][19.12.2025. 18:36]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 18:36]Projekat uspešno učitan.
+[OBAVESTENJE][19.12.2025. 18:47]Projekat uspešno sačuvan.
+[GRESKA][19.12.2025. 18:47]Greška pri učitavanju projekta.
+[OBAVESTENJE][19.12.2025. 18:57]Projekat uspešno sačuvan.
+[GRESKA][19.12.2025. 18:57]Greška pri učitavanju projekta.
+[OBAVESTENJE][19.12.2025. 18:59]Projekat uspešno sačuvan.
+[GRESKA][19.12.2025. 18:59]Greška pri učitavanju projekta.
+[GRESKA][19.12.2025. 19:00]NODE_NOT_SELECTED
+[OBAVESTENJE][19.12.2025. 19:00]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 19:00]Projekat uspešno učitan.
+[GRESKA][19.12.2025. 19:00]Morate selektovati projekat.
+[OBAVESTENJE][19.12.2025. 19:00]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 19:01]Projekat uspešno učitan.
+[GRESKA][19.12.2025. 19:01]Greška pri učitavanju projekta.
+[OBAVESTENJE][19.12.2025. 19:06]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 19:06]Projekat uspešno učitan.
+[OBAVESTENJE][19.12.2025. 19:11]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 19:11]Projekat uspešno učitan.
+[OBAVESTENJE][19.12.2025. 19:13]Projekat uspešno sačuvan.
+[GRESKA][19.12.2025. 19:13]Projekat je već učitan.
+[OBAVESTENJE][19.12.2025. 19:19]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 19:19]Projekat uspešno učitan.
+[GRESKA][19.12.2025. 19:21]NODE_NOT_SELECTED
+[GRESKA][19.12.2025. 19:22]NODE_NOT_SELECTED
+[GRESKA][19.12.2025. 19:22]NODE_NOT_SELECTED
+[GRESKA][19.12.2025. 19:22]Morate selektovati projekat.
+[OBAVESTENJE][19.12.2025. 19:22]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 19:22]Projekat uspešno učitan.
+[GRESKA][19.12.2025. 19:23]NODE_NOT_SELECTED
+[OBAVESTENJE][19.12.2025. 19:27]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 19:28]Projekat uspešno učitan.
+[GRESKA][19.12.2025. 19:31]Morate selektovati projekat.
+[OBAVESTENJE][19.12.2025. 19:31]Projekat uspešno sačuvan.
+[GRESKA][19.12.2025. 19:32]SLIDE_CANT_HAVE_SLIDE
+[GRESKA][19.12.2025. 19:32]Morate selektovati projekat.
+[OBAVESTENJE][19.12.2025. 19:32]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 19:32]Projekat uspešno učitan.
+[GRESKA][19.12.2025. 19:39]Morate selektovati projekat.
+[OBAVESTENJE][19.12.2025. 19:39]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 19:39]Projekat uspešno učitan.
+[GRESKA][19.12.2025. 19:40]Morate selektovati projekat.
+[OBAVESTENJE][19.12.2025. 19:40]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 19:40]Projekat uspešno učitan.
+[OBAVESTENJE][19.12.2025. 19:43]Projekat uspešno sačuvan.
+[OBAVESTENJE][19.12.2025. 19:43]Projekat uspešno učitan.
+[OBAVESTENJE][23.12.2025. 21:36]Projekat uspešno sačuvan.
+[OBAVESTENJE][23.12.2025. 21:36]Projekat uspešno sačuvan.
+[OBAVESTENJE][23.12.2025. 21:36]Projekat uspešno sačuvan.
+[OBAVESTENJE][23.12.2025. 21:39]Projekat uspešno sačuvan.
+[GRESKA][23.12.2025. 22:08]NODE_CANNOT_BE_DRAGGED
+[OBAVESTENJE][23.12.2025. 22:08]Projekat uspešno sačuvan.
+[OBAVESTENJE][23.12.2025. 22:08]Projekat uspešno sačuvan.
+[OBAVESTENJE][23.12.2025. 22:09]Projekat uspešno učitan.
+[GRESKA][23.12.2025. 22:09]Morate selektovati projekat.
+[OBAVESTENJE][23.12.2025. 22:09]Projekat uspešno sačuvan.
+[GRESKA][23.12.2025. 22:09]Projekat je već učitan.
+[GRESKA][23.12.2025. 22:09]NODE_CANNOT_BE_DELETED
+[GRESKA][23.12.2025. 22:09]COLOR_ALREADY_USED
+[GRESKA][23.12.2025. 22:09]Projekat je već učitan.
+[OBAVESTENJE][23.12.2025. 22:10]Projekat uspešno učitan.
+[GRESKA][23.12.2025. 22:11]Projekat je već učitan.
+[OBAVESTENJE][23.12.2025. 22:14]Projekat uspešno sačuvan.
+[GRESKA][23.12.2025. 22:15]Projekat je već učitan.
+[GRESKA][23.12.2025. 22:16]Projekat je već učitan.
+[GRESKA][23.12.2025. 22:16]Morate selektovati projekat.
+[GRESKA][23.12.2025. 22:16]Morate selektovati projekat.
+[OBAVESTENJE][23.12.2025. 22:16]Projekat uspešno sačuvan.
+[GRESKA][23.12.2025. 22:16]Projekat je već učitan.
+[GRESKA][23.12.2025. 22:16]Projekat je već učitan.
+[GRESKA][23.12.2025. 22:16]NODE_CANNOT_BE_RENAMED
+[OBAVESTENJE][23.12.2025. 22:16]Projekat uspešno učitan.
+[GRESKA][23.12.2025. 22:16]Projekat je već učitan.
+[GRESKA][23.12.2025. 22:17]Projekat je već učitan.
+[GRESKA][23.12.2025. 22:17]Projekat je već učitan.
+[GRESKA][23.12.2025. 22:28]Morate selektovati projekat.
+[OBAVESTENJE][23.12.2025. 22:28]Šablon uspešno sačuvan.
+[GRESKA][23.12.2025. 22:28]NODE_NOT_SELECTED
+[OBAVESTENJE][23.12.2025. 22:28]Šablon uspešno učitan.
+[GRESKA][23.12.2025. 22:28]Morate selektovati projekat.
+[OBAVESTENJE][23.12.2025. 22:28]Šablon uspešno učitan.
+[GRESKA][23.12.2025. 22:33]Morate selektovati projekat.
+[OBAVESTENJE][23.12.2025. 22:33]Šablon uspešno sačuvan.
+[OBAVESTENJE][23.12.2025. 22:34]Šablon uspešno učitan.
+[OBAVESTENJE][24.12.2025. 18:14]Projekat uspešno sačuvan.
+[GRESKA][24.12.2025. 18:15]Morate selektovati projekat.
+[GRESKA][24.12.2025. 18:15]Morate selektovati projekat.
+[OBAVESTENJE][24.12.2025. 18:16]Projekat uspešno učitan.
+[GRESKA][24.12.2025. 18:16]Morate selektovati projekat.
+[OBAVESTENJE][24.12.2025. 18:16]Projekat uspešno sačuvan.
+[GRESKA][24.12.2025. 18:16]Projekat je već učitan.
+[GRESKA][24.12.2025. 18:16]Projekat je već učitan.
+[GRESKA][24.12.2025. 18:17]Projekat je već učitan.
+[GRESKA][24.12.2025. 18:17]Morate selektovati projekat.
+[GRESKA][24.12.2025. 18:17]Morate selektovati projekat.
+[OBAVESTENJE][24.12.2025. 18:18]Šablon uspešno sačuvan.
+[OBAVESTENJE][24.12.2025. 18:18]Projekat je obrisan jer nema vise sadrzaja!
+[GRESKA][24.12.2025. 18:18]Morate selektovati projekat.
+[OBAVESTENJE][24.12.2025. 18:18]Šablon uspešno učitan.
+[OBAVESTENJE][24.12.2025. 18:34]Projekat uspešno sačuvan.
+[OBAVESTENJE][24.12.2025. 18:34]Projekat uspešno učitan.
+[GRESKA][24.12.2025. 18:34]Morate selektovati projekat.
+[OBAVESTENJE][24.12.2025. 18:34]Projekat uspešno sačuvan.
+[OBAVESTENJE][24.12.2025. 18:34]Projekat uspešno učitan.
+[OBAVESTENJE][24.12.2025. 18:35]Projekat uspešno sačuvan.
+[OBAVESTENJE][24.12.2025. 18:35]Projekat uspešno učitan.
+[OBAVESTENJE][24.12.2025. 18:38]Šablon uspešno sačuvan.
+[OBAVESTENJE][24.12.2025. 18:38]Šablon uspešno učitan.
+[OBAVESTENJE][24.12.2025. 18:45]Šablon uspešno sačuvan.
+[GRESKA][24.12.2025. 18:45]NODE_NOT_SELECTED
+[OBAVESTENJE][24.12.2025. 18:45]Šablon uspešno učitan.
+[GRESKA][24.12.2025. 18:54]Morate selektovati projekat.
+[OBAVESTENJE][24.12.2025. 18:54]Šablon uspešno sačuvan.
+[OBAVESTENJE][24.12.2025. 18:54]Šablon uspešno učitan.
+[OBAVESTENJE][24.12.2025. 19:03]Šablon uspešno sačuvan.
+[OBAVESTENJE][24.12.2025. 19:03]Projekat je obrisan jer nema vise sadrzaja!
+[OBAVESTENJE][24.12.2025. 19:04]Šablon uspešno učitan.
+[OBAVESTENJE][24.12.2025. 19:04]Šablon uspešno učitan.
+[GRESKA][24.12.2025. 20:03]Morate selektovati projekat.
+[OBAVESTENJE][24.12.2025. 20:03]Projekat uspešno sačuvan.
+[GRESKA][24.12.2025. 20:03]COLOR_ALREADY_USED
+[GRESKA][24.12.2025. 20:03]Projekat je već učitan.
+[GRESKA][24.12.2025. 20:03]Projekat je već učitan.
+[OBAVESTENJE][24.12.2025. 20:03]Projekat uspešno učitan.
+[OBAVESTENJE][24.12.2025. 20:04]Projekat uspešno učitan.
+[OBAVESTENJE][24.12.2025. 20:04]Projekat uspešno učitan.
+[OBAVESTENJE][24.12.2025. 20:04]Projekat uspešno učitan.
+[GRESKA][25.12.2025. 16:57]Nema dovoljno slobodnog prostora na slajdu (min 20%).

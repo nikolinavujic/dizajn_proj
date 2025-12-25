@@ -14,6 +14,7 @@ import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.observer.ISubscriber;
+import raf.graffito.dsw.prototype.ElementItem;
 import raf.graffito.dsw.prototype.ImageItem;
 import raf.graffito.dsw.state.AddState;
 import raf.graffito.dsw.view.PresentationView;
@@ -50,7 +51,7 @@ public class MainFrame extends JFrame implements ISubscriber {
     private JButton btnRotateRightOverlay;
     private JFileChooser fileChooser;
     private ImagePreviewPanel imagePreviewPanel;
-
+    private Dimension baseWindowSize;
 
     private final Map<Project, ProjectView> projectViews = new HashMap<>();
 
@@ -72,7 +73,8 @@ public class MainFrame extends JFrame implements ISubscriber {
     private void initialize() {
         Toolkit kit = Toolkit.getDefaultToolkit();
         Dimension screenSize = kit.getScreenSize();
-        setSize(screenSize.width * 4 / 5, screenSize.height * 4 / 5);
+        baseWindowSize = new Dimension(screenSize.width * 4 / 5, screenSize.height * 4 / 5);
+        setSize(baseWindowSize);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setTitle("Graffito");
@@ -361,5 +363,67 @@ public class MainFrame extends JFrame implements ISubscriber {
         if (currProject != null) {
             updateDpPanel(currPresentation);
         }
+    }
+    // ----------------------------
+// VRATI OSNOVNU VELIČINU PROZORA
+// ----------------------------
+    public Dimension getBaseWindowSize() {
+        // možeš koristiti inicijalnu veličinu koju si postavila u initialize()
+        Toolkit kit = Toolkit.getDefaultToolkit();
+        Dimension screenSize = kit.getScreenSize();
+        int width = screenSize.width * 4 / 5;
+        int height = screenSize.height * 4 / 5;
+        return new Dimension(width, height);
+    }
+
+    // ----------------------------
+// SKALIRANJE SVIH SLIDEOVA U TRENUTNOM PROJEKTU
+// ----------------------------
+    public void scaleSlides(double factor) {
+        if (currProject == null) return;
+
+        for (GraffNode child : currProject.getChildren()) {
+            if (child instanceof Presentation pres) {
+                for (GraffNode slideNode : pres.getChildren()) {
+                    if (slideNode instanceof Slide sl) {
+                        SlideView sv = findSlideView(sl);
+                        if (sv != null) {
+                            // skaliranje SlideView-a
+                            int newWidth = (int) (baseWindowSize.width * factor);
+                            int newHeight = (int) (baseWindowSize.height * factor);
+                            sv.setPreferredSize(new Dimension(newWidth, newHeight));
+                            sv.revalidate();
+                            sv.repaint();
+
+                            // možeš dodati i skaliranje elemenata na slajdu
+                            for (ElementItem el : sl.getElements()) {
+                                int newElW = (int) (el.getInitialWidth() * factor);
+                                int newElH = (int) (el.getInitialHeight() * factor);
+                                el.setWidth(newElW);
+                                el.setHeight(newElH);
+
+                                int newX = (int) (el.getX() * factor);
+                                int newY = (int) (el.getY() * factor);
+                                el.setX(newX);
+                                el.setY(newY);
+                            }
+
+                            sv.repaint();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // POMOĆNA METODA: pronalazi SlideView za dati Slide
+    private SlideView findSlideView(Slide slide) {
+        for (int i = 0; i < tabbedPane.getTabCount(); i++) {
+            Component comp = tabbedPane.getComponentAt(i);
+            if (comp instanceof SlideView sv && sv.getSlide() == slide) {
+                return sv;
+            }
+        }
+        return null;
     }
 }
