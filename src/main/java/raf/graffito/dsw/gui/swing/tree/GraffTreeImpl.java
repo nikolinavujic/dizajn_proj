@@ -347,51 +347,109 @@ public class GraffTreeImpl implements GraffTree {
         if (project == null || graffTreeView == null) return;
 
         SwingUtilities.invokeLater(() -> {
-
-            elementToTreeItem.clear();
-
             DefaultTreeModel model = (DefaultTreeModel) graffTreeView.getModel();
-
             GraffTreeItem root = (GraffTreeItem) model.getRoot();
 
-            GraffTreeItem projectItem = new GraffTreeItem(project);
-            model.insertNodeInto(projectItem, root, root.getChildCount());
+            // Pronađi ili kreiraj tree item za ovaj projekat
+            GraffTreeItem projectItem = findTreeItemForNode(root, project);
 
-            for (GraffNode child : project.getChildren()) {
+            if (projectItem == null) {
+                // Ako projekat ne postoji u drvetu, dodaj ga
+                projectItem = new GraffTreeItem(project);
+                model.insertNodeInto(projectItem, root, root.getChildCount());
+            } else {
+                // Ako postoji, obriši sve njegove dece
+                projectItem.removeAllChildren();
+            }
 
-                if (child instanceof Presentation pres) {
-                    GraffTreeItem presItem = new GraffTreeItem(pres);
-                    model.insertNodeInto(presItem, projectItem, projectItem.getChildCount());
+            // Dodaj sve čvorove iz projekta u drvo
+            addProjectChildrenToTree(project, projectItem, model);
 
-                    for (GraffNode presChild : pres.getChildren()) {
-                        if (presChild instanceof Slide slide) {
+            model.reload();
+            expandAndRefresh();
 
-                            GraffTreeItem slideItem = new GraffTreeItem(slide);
-                            model.insertNodeInto(slideItem, presItem, presItem.getChildCount());
+            registerAllElements(project);
+        });
+    }
 
-                            for (ElementItem el : slide.getElements()) {
-                                GraffTreeItem elItem = new GraffTreeItem(el);
-                                model.insertNodeInto(elItem, slideItem, slideItem.getChildCount());
-                                elementToTreeItem.put(el, elItem);
+    private void registerAllElements(Project project) {
+        for (GraffNode child : project.getChildren()) {
+            if (child instanceof Presentation pres) {
+                for (GraffNode slideNode : pres.getChildren()) {
+                    if (slideNode instanceof Slide slide) {
+                        for (ElementItem el : slide.getElements()) {
+                            // Pronađi slide item u drvetu
+                            GraffTreeItem slideItem = findTreeItemForNode((GraffTreeItem) graffTreeView.getModel().getRoot(), slide);
+                            if (slideItem != null) {
+                                // Pronađi element item
+                                for (int i = 0; i < slideItem.getChildCount(); i++) {
+                                    Object childObj = slideItem.getChildAt(i);
+                                    if (childObj instanceof GraffTreeItem treeItem && treeItem.getGraffNode() == el) {
+                                        elementToTreeItem.put(el, treeItem);
+                                        break;
+                                    }
+                                }
                             }
                         }
                     }
                 }
-
-                else if (child instanceof Slide slide) {
-                    GraffTreeItem slideItem = new GraffTreeItem(slide);
-                    model.insertNodeInto(slideItem, projectItem, projectItem.getChildCount());
-
-                    for (ElementItem el : slide.getElements()) {
-                        GraffTreeItem elItem = new GraffTreeItem(el);
-                        model.insertNodeInto(elItem, slideItem, slideItem.getChildCount());
-                        elementToTreeItem.put(el, elItem);
+            } else if (child instanceof Slide slide) {
+                for (ElementItem el : slide.getElements()) {
+                    // Pronađi slide item u drvetu
+                    GraffTreeItem slideItem = findTreeItemForNode((GraffTreeItem) graffTreeView.getModel().getRoot(), slide);
+                    if (slideItem != null) {
+                        // Pronađi element item
+                        for (int i = 0; i < slideItem.getChildCount(); i++) {
+                            Object childObj = slideItem.getChildAt(i);
+                            if (childObj instanceof GraffTreeItem treeItem && treeItem.getGraffNode() == el) {
+                                elementToTreeItem.put(el, treeItem);
+                                break;
+                            }
+                        }
                     }
                 }
             }
-            model.reload();
-            expandAndRefresh();
-        });
+        }
+    }
+
+    private void addProjectChildrenToTree(Project project, GraffTreeItem projectItem, DefaultTreeModel model) {
+        for (GraffNode child : project.getChildren()) {
+            if (child instanceof Presentation pres) {
+                GraffTreeItem presItem = new GraffTreeItem(pres);
+                model.insertNodeInto(presItem, projectItem, projectItem.getChildCount());
+
+                // Dodaj slide-ove prezentacije
+                for (GraffNode slideNode : pres.getChildren()) {
+                    if (slideNode instanceof Slide slide) {
+                        GraffTreeItem slideItem = new GraffTreeItem(slide);
+                        model.insertNodeInto(slideItem, presItem, presItem.getChildCount());
+
+                        // 🔥 BITNO: Dodaj i elemente u drvo!
+                        addElementsToTree(slide, slideItem, model);
+                    }
+                }
+
+            } else if (child instanceof Slide slide) {
+                // Ako su slide-ovi direktno u projektu
+                GraffTreeItem slideItem = new GraffTreeItem(slide);
+                model.insertNodeInto(slideItem, projectItem, projectItem.getChildCount());
+
+                // 🔥 BITNO: Dodaj i elemente u drvo!
+                addElementsToTree(slide, slideItem, model);
+            }
+        }
+    }
+
+    private void addElementsToTree(Slide slide, GraffTreeItem slideItem, DefaultTreeModel model) {
+        if (slide.getElements() == null) return;
+
+        for (ElementItem el : slide.getElements()) {
+            GraffTreeItem elItem = new GraffTreeItem(el);
+            model.insertNodeInto(elItem, slideItem, slideItem.getChildCount());
+
+            // Mapiraj element na tree item (za kasnije brisanje/selekciju)
+            elementToTreeItem.put(el, elItem);
+        }
     }
 
     // ------------------------------------------------------------------------

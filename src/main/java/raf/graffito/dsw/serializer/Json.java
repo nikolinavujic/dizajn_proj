@@ -40,7 +40,9 @@ public class Json {
             Project project = mapper.readValue(file, Project.class);
 
             // 🔥 OVO DODAŠ
-            reloadImages(project);
+            reloadImagesForProject(project);
+
+            setupParentReferences(project);
 
             return project;
 
@@ -49,31 +51,76 @@ public class Json {
             return null;
         }
     }
-    private void reloadImages(Project project) {
+    private void reloadImagesForProject(Project project) {
+        if (project == null || project.getChildren() == null) return;
 
-        for (GraffNode pChild : project.getChildren()) {
-
-            if (pChild instanceof Presentation pres) {
-                for (GraffNode sChild : pres.getChildren()) {
-                    if (sChild instanceof Slide slide) {
-                        reloadSlideImages(slide);
-                    }
-                }
-            }
-
-            else if (pChild instanceof Slide slide) {
-                reloadSlideImages(slide);
+        for (GraffNode child : project.getChildren()) {
+            if (child instanceof Presentation pres) {
+                reloadImagesForPresentation(pres);
+            } else if (child instanceof Slide slide) {
+                reloadImagesForSlide(slide);
             }
         }
     }
 
-    private void reloadSlideImages(Slide slide) {
+    private void reloadImagesForPresentation(Presentation pres) {
+        if (pres.getChildren() == null) return;
+
+        for (GraffNode slideNode : pres.getChildren()) {
+            if (slideNode instanceof Slide slide) {
+                reloadImagesForSlide(slide);
+            }
+        }
+    }
+
+    private void reloadImagesForSlide(Slide slide) {
         if (slide.getElements() == null) return;
 
         for (ElementItem el : slide.getElements()) {
             if (el instanceof ImageItem img) {
-                img.loadImage();
+                // 🔥 BITNO: Učitaj sliku ponovo iz putanje
+                if (img.getImagePath() != null && !img.getImagePath().isEmpty()) {
+                    try {
+                        img.loadImage(); // Ova metoda treba da postoji u ImageItem
+                    } catch (Exception e) {
+                        System.err.println("Greška pri učitavanju slike: " + img.getImagePath());
+                        e.printStackTrace();
+                    }
+                }
             }
+        }
+    }
+    private void setupParentReferences(Project project) {
+        if (project == null || project.getChildren() == null) return;
+
+        for (GraffNode child : project.getChildren()) {
+            if (child instanceof Presentation pres) {
+                pres.setParent(project);
+                setupPresentationReferences(pres);
+            } else if (child instanceof Slide slide) {
+                slide.setParent(project);
+                setupSlideReferences(slide);
+            }
+        }
+    }
+
+    private void setupPresentationReferences(Presentation pres) {
+        if (pres.getChildren() == null) return;
+
+        for (GraffNode slideNode : pres.getChildren()) {
+            if (slideNode instanceof Slide slide) {
+                slide.setParent(pres);
+                setupSlideReferences(slide);
+            }
+        }
+    }
+
+    private void setupSlideReferences(Slide slide) {
+        if (slide.getElements() == null) return;
+
+        for (ElementItem el : slide.getElements()) {
+            el.setSlide(slide); // BITNO: Postavi referencu na slide
+            el.setParent(slide); // Postavi parent (GraffNode)
         }
     }
 }

@@ -8,6 +8,7 @@ import raf.graffito.dsw.model.structures.Slide;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
+import java.io.File;
 
 @Getter
 @Setter
@@ -30,6 +31,10 @@ public class ImageItem extends ElementItem implements Prototype {
 
         if (getRotation() != 0) {
             g2.rotate(Math.toRadians(getRotation()), centerX, centerY);
+        }
+
+        if (image == null && imagePath != null && !imagePath.isEmpty()) {
+            loadImage();
         }
 
         if (image != null) {
@@ -60,9 +65,56 @@ public class ImageItem extends ElementItem implements Prototype {
     public Prototype clone() {
         return new ImageItem(this.getType(), this.getSlide(), this.getX() + 4, this.getY() + 4, this.getWidth(), this.getHeight(), this.getRotation());
     }
+
+    public void setImagePath(String path) {
+        if (path != null) {
+            // Konvertuj apsolutnu putanju u relativnu (ako je moguće)
+            File projectDir = new File(System.getProperty("user.dir"));
+            File imageFile = new File(path);
+
+            try {
+                // Pokušaj da dobiješ relativnu putanju
+                this.imagePath = projectDir.toPath().relativize(imageFile.toPath()).toString();
+            } catch (Exception e) {
+                // Ako ne može relativna, ostavi apsolutnu
+                this.imagePath = path;
+            }
+        } else {
+            this.imagePath = null;
+        }
+    }
+
     @JsonIgnore
     public void loadImage() {
-        if (imagePath == null) return;
-        image = new ImageIcon(imagePath).getImage();
+        if (imagePath == null || imagePath.isEmpty()) {
+            System.err.println("ImageItem: imagePath je null ili prazan");
+            return;
+        }
+
+        try {
+            File imageFile;
+
+            // Proveri da li je putanja relativna ili apsolutna
+            if (new File(imagePath).isAbsolute()) {
+                imageFile = new File(imagePath);
+            } else {
+                // Ako je relativna, dodaj relativno na projektni direktorijum
+                imageFile = new File(System.getProperty("user.dir"), imagePath);
+            }
+
+            if (!imageFile.exists()) {
+                System.err.println("ImageItem: Fajl ne postoji: " + imageFile.getAbsolutePath());
+                return;
+            }
+
+            image = new ImageIcon(imageFile.getAbsolutePath()).getImage();
+
+            if (image == null) {
+                System.err.println("ImageItem: Nije moguće učitati sliku: " + imageFile.getAbsolutePath());
+            }
+        } catch (Exception e) {
+            System.err.println("ImageItem: Greška pri učitavanju slike: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 }

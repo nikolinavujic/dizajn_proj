@@ -6,6 +6,8 @@ import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.composite.GraffNodeComposite;
+import raf.graffito.dsw.model.space.AreaSumSpaceCheckStrategy;
+import raf.graffito.dsw.model.space.SlideSpaceContext;
 import raf.graffito.dsw.observer.IPublisher;
 import raf.graffito.dsw.observer.ISubscriber;
 import raf.graffito.dsw.prototype.ElementItem;
@@ -24,10 +26,13 @@ public class Slide extends GraffNodeComposite implements Serializable, IPublishe
     private final List<ISubscriber> subscribers = new ArrayList<>();
     private final List<ElementItem> elements = new ArrayList<>();
     private final List<ElementItem> selectedElements = new ArrayList<>();
+    private SlideSpaceContext spaceContext = new SlideSpaceContext();
 
     public Slide(GraffNode parent, String naziv) {
         super(parent, naziv);
         this.naziv = naziv;
+
+        spaceContext.setStrategy(new AreaSumSpaceCheckStrategy());
     }
 
     public void setNaziv(String naziv) {

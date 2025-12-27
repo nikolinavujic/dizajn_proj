@@ -7,6 +7,7 @@ import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.prototype.ElementItem;
+import raf.graffito.dsw.prototype.ImageItem;
 
 import java.io.IOException;
 
@@ -40,10 +41,17 @@ public class SlideDeserializer extends StdDeserializer<Slide> {
             for (JsonNode elNode : node.get("elements")) {
                 ctxt.setAttribute("parent", slide); // postavi parent za elemente
                 ElementItem el = ctxt.readValue(elNode.traverse(p.getCodec()), ElementItem.class);
+
+                // 🔥 BITNO: Ako je element ImageItem, učitaj sliku odmah
+                if (el instanceof ImageItem imgItem) {
+                    if (imgItem.getImagePath() != null && !imgItem.getImagePath().isEmpty()) {
+                        imgItem.loadImage(); // Učitaj sliku odmah
+                    }
+                }
+
                 slide.addElement(el);
             }
         }
-
         return slide;
     }
 }

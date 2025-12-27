@@ -4,6 +4,8 @@ import lombok.Getter;
 import lombok.Setter;
 import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
+import raf.graffito.dsw.model.space.AreaSumSpaceCheckStrategy;
+import raf.graffito.dsw.model.space.PixelMatrixSpaceCheckStrategy;
 import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
@@ -207,6 +209,17 @@ public class SlideView extends JPanel implements ISubscriber {
         repaint();
     }
 
+    public void setSpaceCheckStrategy(String strategyType) {
+        switch (strategyType.toLowerCase()) {
+            case "pixelmatrix" ->
+                    slide.getSpaceContext().setStrategy(new PixelMatrixSpaceCheckStrategy());
+            case "areasum" ->
+                    slide.getSpaceContext().setStrategy(new AreaSumSpaceCheckStrategy());
+            default ->
+                    slide.getSpaceContext().setStrategy(new AreaSumSpaceCheckStrategy());
+        }
+    }
+
     @Override
     public void updateState() {
         if (tree != null) {
@@ -267,6 +280,10 @@ public class SlideView extends JPanel implements ISubscriber {
 
         AffineTransform old = g2.getTransform();
         g2.scale(zoom, zoom);
+
+        g2.setColor(Color.BLACK);
+        g2.setStroke(new BasicStroke(1.0f / (float)zoom)); // debljina linije skalirana sa zoom-om
+        g2.drawRect(0, 0, slide.getWidth(), slide.getHeight());
 
         for (ElementItem el : slide.getElements()) {
             el.draw(g2, zoom);
