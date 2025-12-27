@@ -34,7 +34,9 @@ public class ChangeNameAction extends AbstractGraffAction {
 
         GraffTreeImpl treeImpl = (GraffTreeImpl) MainFrame.getInstance().getGraffTree();
         GraffTreeCellEditor editor = (GraffTreeCellEditor) treeImpl.getGraffTreeView().getCellEditor();
-        if (editor != null)
+        if (editor != null) {
             editor.renameNode(selektovaniCvor);
+            MainFrame.getInstance().updateDpPanelForCurrentSelection();
+        }
     }
 }

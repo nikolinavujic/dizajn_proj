@@ -59,6 +59,13 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
             super.addChild(pres);
             nextPresentationNum++;
             notifySubscribers();
+
+            MainFrame frame = MainFrame.getInstance();
+            if (frame.getCurrProject() == this) {
+                SwingUtilities.invokeLater(() -> {
+                    frame.updateDpPanelForCurrentSelection();
+                });
+            }
         } else if (child instanceof Slide slide) {
             // Broj slajda računamo samo u ovom projektu
             int slideNum = 1;
@@ -143,11 +150,31 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
         this.title = title;
         super.setName(title);
         notifySubscribers();
+
+        MainFrame frame = MainFrame.getInstance();
+        if (frame.getCurrProject() == this) {
+            Component selected = frame.getTabbedPane().getSelectedComponent();
+            if (selected instanceof SlideView sv) {
+                frame.updateDpPanel(sv.getSlide());
+            } else if (selected instanceof PresentationView pv) {
+                frame.updateDpPanel(pv.getPresentation());
+            }
+        }
     }
 
     public void setAuthor(String author) {
         this.author = author;
         notifySubscribers();
+
+        MainFrame frame = MainFrame.getInstance();
+        if (frame.getCurrProject() == this) {
+            Component selected = frame.getTabbedPane().getSelectedComponent();
+            if (selected instanceof SlideView sv) {
+                frame.updateDpPanel(sv.getSlide());
+            } else if (selected instanceof PresentationView pv) {
+                frame.updateDpPanel(pv.getPresentation());
+            }
+        }
     }
 
     @Override

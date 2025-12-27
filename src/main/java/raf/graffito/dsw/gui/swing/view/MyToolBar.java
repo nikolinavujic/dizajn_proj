@@ -26,39 +26,5 @@ public class MyToolBar extends JToolBar {
         add(mainFrame.getActionManager().getSaveTemplateAction());
         add(mainFrame.getActionManager().getLoadProjectAction());
         add(mainFrame.getActionManager().getLoadTemplateAction());
-        // --------- Radio buttons za WindowMode ---------
-        WindowModeMediator mediator = new WindowModeMediator();
-
-        // scaling implementor
-        ScalingImplementor scaler = new DefaultScalingImplementor();
-
-        // bridge modeovi
-        WindowMode normal = new NormalMode(scaler);
-        WindowMode fullscreen = new FullscreenMode(scaler);
-        WindowMode small = new SmallMode(scaler);
-
-        JRadioButton rbNormal = new JRadioButton("Normal");
-        JRadioButton rbFullscreen = new JRadioButton("Fullscreen");
-        JRadioButton rbSmall = new JRadioButton("Small");
-
-        rbNormal.setSelected(true);
-        mediator.setMode(normal);
-
-        // grupisanje
-        ButtonGroup group = new ButtonGroup();
-        group.add(rbNormal);
-        group.add(rbFullscreen);
-        group.add(rbSmall);
-
-        // dodavanje u toolbar
-        addSeparator();
-        add(rbNormal);
-        add(rbFullscreen);
-        add(rbSmall);
-
-        // akcije
-        rbNormal.addActionListener(e -> mediator.setMode(normal));
-        rbFullscreen.addActionListener(e -> mediator.setMode(fullscreen));
-        rbSmall.addActionListener(e -> mediator.setMode(small));
     }
 }

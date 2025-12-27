@@ -2,11 +2,13 @@ package raf.graffito.dsw.model.structures;
 
 import lombok.Getter;
 import lombok.Setter;
+import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.composite.GraffNodeComposite;
 import raf.graffito.dsw.observer.IPublisher;
 import raf.graffito.dsw.observer.ISubscriber;
 
+import javax.swing.*;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +24,15 @@ public class Presentation extends GraffNodeComposite implements Serializable, IP
     public Presentation(GraffNode parent, String naziv) {
         super(parent, naziv);
         this.naziv = naziv;
+
+        if (parent instanceof Project proj) {
+            MainFrame frame = MainFrame.getInstance();
+            if (frame.getCurrProject() == proj) {
+                SwingUtilities.invokeLater(() -> {
+                    frame.updateDpPanel(this);
+                });
+            }
+        }
     }
 
     @Override

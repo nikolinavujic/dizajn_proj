@@ -3,6 +3,9 @@ package raf.graffito.dsw.view;
 import lombok.Getter;
 import lombok.Setter;
 import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
+import raf.graffito.dsw.gui.swing.view.MainFrame;
+import raf.graffito.dsw.model.structures.Presentation;
+import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.observer.ISubscriber;
 import raf.graffito.dsw.prototype.ElementItem;
@@ -206,9 +209,7 @@ public class SlideView extends JPanel implements ISubscriber {
 
     @Override
     public void updateState() {
-
         if (tree != null) {
-
             List<ElementItem> current = slide.getElements();
 
             // ➤ 1. Dodavanje novih elemenata – ali samo ako ih NEMA u syncedElements
@@ -221,7 +222,6 @@ public class SlideView extends JPanel implements ISubscriber {
 
             // ➤ 2. Uklanjanje izbrisanih elemenata
             Set<ElementItem> toRemove = new HashSet<>();
-
             for (ElementItem known : syncedElements) {
                 if (!current.contains(known)) {
                     toRemove.add(known);
@@ -236,6 +236,25 @@ public class SlideView extends JPanel implements ISubscriber {
 
         revalidate();
         repaint();
+
+        MainFrame mf = MainFrame.getInstance();
+
+        // ako je OVAJ SlideView trenutno aktivan tab
+        if (mf.getTabbedPane().getSelectedComponent() == this) {
+            // 1. update title taba
+            int idx = mf.getTabbedPane().indexOfComponent(this);
+            if (idx != -1) {
+                mf.getTabbedPane().setTitleAt(idx, slide.getNaziv());
+            }
+
+            // 2. update DP panela (slide varijanta)
+            if (slide.getParent() instanceof Project) {
+                mf.updateDpPanel(slide);
+            } else if (slide.getParent() instanceof Presentation pres) {
+                // If slide is in Presentation, update to show presentation info
+                mf.updateDpPanel(pres);
+            }
+        }
     }
 
 
