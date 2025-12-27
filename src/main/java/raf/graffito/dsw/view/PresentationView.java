@@ -1,12 +1,10 @@
 package raf.graffito.dsw.view;
 
 import lombok.Getter;
-import raf.graffito.dsw.gui.swing.tree.GraffTree;
 import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
-import raf.graffito.dsw.gui.swing.tree.model.GraffTreeItem;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
-import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.structures.Presentation;
+import raf.graffito.dsw.model.structures.Project;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.observer.ISubscriber;
 
@@ -39,10 +37,13 @@ public class PresentationView extends JPanel implements ISubscriber {
 
         SlideView sv = new SlideView(slide);
 
-        // dodajemo subscriber samo jednom
+        // Add subscriber only once
         if (!slide.getSubscribers().contains(sv)) {
             slide.addSubscriber(sv);
         }
+
+        // FIX: Do NOT update DP panel here when showing slide in presentation
+        // The DP panel should stay with presentation info
 
         sv.setTree((GraffTreeImpl) MainFrame.getInstance().getGraffTree());
 
@@ -52,6 +53,9 @@ public class PresentationView extends JPanel implements ISubscriber {
 
         currentSlideView = sv;
         MainFrame.getInstance().setSlideView(sv);
+
+        // FIX: Update image preview but not DP panel
+        MainFrame.getInstance().getImagePreviewPanel().setSlide(slide);
     }
 
     @Override
@@ -64,10 +68,10 @@ public class PresentationView extends JPanel implements ISubscriber {
                 frame.getTabbedPane().setTitleAt(index, presentation.getNaziv());
             }
 
-            if (frame.getTabbedPane().getSelectedComponent() == this) {
-                frame.getLblPrez().setText(" - Presentation: " + presentation.getNaziv());
+            if (frame.getTabbedPane().getSelectedComponent() == this && !(frame.getTabbedPane().getSelectedComponent() instanceof SlideView)) {
+                frame.getLblTab().setText(" - Presentation: " + presentation.getNaziv());
 
-                if (presentation.getParent() instanceof raf.graffito.dsw.model.structures.Project proj) {
+                if (presentation.getParent() instanceof Project proj) {
                     frame.getLblProj().setText(" - Project: " + proj.getTitle());
                     frame.getLblAuthor().setText(" - Author: " + proj.getAuthor());
                 }

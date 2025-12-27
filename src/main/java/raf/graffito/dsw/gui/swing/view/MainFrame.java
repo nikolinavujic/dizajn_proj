@@ -22,12 +22,9 @@ import raf.graffito.dsw.view.ProjectView;
 import raf.graffito.dsw.view.SlideView;
 import raf.graffito.dsw.view.ImagePreviewPanel;
 
-import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
-import java.awt.image.BufferedImage;
 import java.io.File;
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -39,7 +36,7 @@ public class MainFrame extends JFrame implements ISubscriber {
     private GraffTree graffTree;
     private JTabbedPane tabbedPane;
     private JPanel dp;
-    private JLabel lblPrez;
+    private JLabel lblTab;
     private JLabel lblProj;
     private JLabel lblAuthor;
     private Presentation currPresentation;
@@ -91,24 +88,43 @@ public class MainFrame extends JFrame implements ISubscriber {
         tabbedPane = new JTabbedPane();
         tabbedPane.addChangeListener(e -> {
             Component comp = tabbedPane.getSelectedComponent();
-            if (comp instanceof PresentationView pv) {
+
+            // FIX: Reset currPresentation when selecting a SlideView
+            if (comp instanceof SlideView sv) {
+                slideView = sv;
+                if (sv.getSlide().getParent() instanceof Project) {
+                    currPresentation = null; // Clear presentation reference
+                    updateDpPanel(sv.getSlide());
+                } else if (sv.getSlide().getParent() instanceof Presentation pres) {
+                    // If slide is in Presentation, show presentation info
+                    currPresentation = pres;
+                    updateDpPanel(pres);
+                }
+                imagePreviewPanel.setSlide(sv.getSlide());
+            }
+            else if (comp instanceof PresentationView pv) {
                 currPresentation = pv.getPresentation();
+                slideView = pv.getCurrentSlideView(); // Might be null initially
                 updateDpPanel(currPresentation);
-                slideView = pv.getCurrentSlideView();
 
                 if (slideView != null) {
                     imagePreviewPanel.setSlide(slideView.getSlide());
+                } else if (!pv.getPresentation().getChildren().isEmpty()) {
+                    // If presentation has slides but none shown yet, use the first one for preview
+                    GraffNode firstChild = pv.getPresentation().getChildren().get(0);
+                    if (firstChild instanceof Slide firstSlide) {
+                        imagePreviewPanel.setSlide(firstSlide);
+                    }
                 }
             }
         });
 
-
         dp = new JPanel(new BorderLayout());
         JPanel infoPanel = new JPanel(new GridLayout(3, 1, 5, 5));
-        lblPrez = new JLabel(" - Presentation: ");
-        lblProj = new JLabel(" - Project: ");
-        lblAuthor = new JLabel(" - Author: ");
-        infoPanel.add(lblPrez);
+        lblTab = new JLabel(" ");
+        lblProj = new JLabel(" ");
+        lblAuthor = new JLabel(" ");
+        infoPanel.add(lblTab);
         infoPanel.add(lblProj);
         infoPanel.add(lblAuthor);
 
@@ -257,7 +273,15 @@ public class MainFrame extends JFrame implements ISubscriber {
 
         tabbedPane.setSelectedComponent(pv);
         currPresentation = presentation;
-        updateDpPanel(presentation);
+
+        SwingUtilities.invokeLater(() -> {
+            updateDpPanel(presentation);
+            repaint(); // Force repaint to show updated labels
+        });
+
+        if (pv.getCurrentSlideView() != null) {
+            imagePreviewPanel.setSlide(pv.getCurrentSlideView().getSlide());
+        }
     }
 
     public void addSlideTabs(Slide slide) {
@@ -270,6 +294,7 @@ public class MainFrame extends JFrame implements ISubscriber {
             if (comp instanceof SlideView sv && sv.getSlide() == slide) {
                 tabbedPane.setSelectedComponent(sv);
                 slideView = sv;
+                updateDpPanel(slide);
                 return;
             }
         }
@@ -288,6 +313,11 @@ public class MainFrame extends JFrame implements ISubscriber {
 
         tabbedPane.setSelectedComponent(slideV);
         slideView = slideV;
+        updateDpPanel(slide);
+
+        SwingUtilities.invokeLater(() -> {
+            updateDpPanel(slide);
+        });
     }
 
     public void showSlide(Slide slide) {
@@ -309,11 +339,45 @@ public class MainFrame extends JFrame implements ISubscriber {
 
 
     public void updateDpPanel(Presentation presentation) {
-        lblPrez.setText(" - Presentation: " + presentation.getNaziv());
+        if(presentation == null) return;
+        lblTab.setText(" - Presentation: " + presentation.getNaziv());
         if (presentation != null && presentation.getParent() instanceof Project proj) {
             lblProj.setText(" - Project: " + proj.getTitle());
             lblAuthor.setText(" - Author: " + proj.getAuthor());
         }
+
+        lblTab.revalidate();
+        lblTab.repaint();
+        lblProj.revalidate();
+        lblProj.repaint();
+        lblAuthor.revalidate();
+        lblAuthor.repaint();
+    }
+
+    public void updateDpPanel(Slide slide) {
+        if (slide.getParent() instanceof Project proj) {
+            lblTab.setText(" - Slide: " + slide.getNaziv());
+            lblProj.setText(" - Project: " + proj.getTitle());
+            lblAuthor.setText(" - Author: " + proj.getAuthor());
+        }
+    }
+
+    public void refreshDpPanel() {
+        Component selected = tabbedPane.getSelectedComponent();
+
+        if (selected instanceof SlideView sv) {
+            updateDpPanel(sv.getSlide());
+        } else if (selected instanceof PresentationView pv) {
+            updateDpPanel(pv.getPresentation());
+        } else if (currPresentation != null) {
+            updateDpPanel(currPresentation);
+        }
+
+        // Force UI update
+        lblTab.repaint();
+        lblProj.repaint();
+        lblAuthor.repaint();
+        dp.repaint();
     }
 
     public void updateProjectTabsColor(Project project) {
@@ -343,6 +407,12 @@ public class MainFrame extends JFrame implements ISubscriber {
         }
 
         updateProjectTabsColor(proj);
+
+        if (!proj.getChildren().isEmpty()) {
+            SwingUtilities.invokeLater(() -> {
+                updateDpPanelForCurrentSelection();
+            });
+        }
     }
 
 
@@ -360,7 +430,58 @@ public class MainFrame extends JFrame implements ISubscriber {
             JOptionPane.showMessageDialog(this, mg.getContent(), String.valueOf(mg.getType()), JOptionPane.INFORMATION_MESSAGE);
         }
 
+        Component selected = tabbedPane.getSelectedComponent();
+
+        if (selected instanceof SlideView sv) {
+            updateDpPanel(sv.getSlide());
+        }
+        else if (selected instanceof PresentationView pv) {
+            // update DP samo ako nije aktivan Slide tab
+            if (slideView == null || tabbedPane.getSelectedComponent() == pv) {
+                updateDpPanel(pv.getPresentation());
+            }
+        }
+
         if (currProject != null) {
+            updateDpPanelBasedOnCurrentSelection();
+        }
+    }
+
+    public void updateDpPanelBasedOnCurrentSelection() {
+        Component selected = tabbedPane.getSelectedComponent();
+
+        if (selected == null && slideView != null) {
+            // If slideView exists but no tab is selected, use slideView
+            updateDpPanel(slideView.getSlide());
+        }
+    }
+
+    public void updateDpPanelForCurrentSelection() {
+        Component selected = tabbedPane.getSelectedComponent();
+
+        if (selected instanceof SlideView sv) {
+            // Only show slide info if it's a direct Slide tab (not inside PresentationView)
+            if (sv.getSlide().getParent() instanceof Project) {
+                updateDpPanel(sv.getSlide());
+            } else {
+                // If slide is inside Presentation, show presentation info instead
+                Presentation pres = (Presentation) sv.getSlide().getParent();
+                updateDpPanel(pres);
+            }
+            slideView = sv;
+        } else if (selected instanceof PresentationView pv) {
+            // Always show presentation info for PresentationView tabs
+            updateDpPanel(pv.getPresentation());
+            currPresentation = pv.getPresentation();
+            slideView = pv.getCurrentSlideView();
+        } else if (slideView != null) {
+            // Fallback logic
+            if (slideView.getSlide().getParent() instanceof Project) {
+                updateDpPanel(slideView.getSlide());
+            } else if (slideView.getSlide().getParent() instanceof Presentation pres) {
+                updateDpPanel(pres);
+            }
+        } else if (currPresentation != null) {
             updateDpPanel(currPresentation);
         }
     }

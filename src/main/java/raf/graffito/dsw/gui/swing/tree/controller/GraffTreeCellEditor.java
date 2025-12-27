@@ -133,6 +133,8 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
                 model.nodeChanged(treeItem);
                 model.reload(treeItem);
                 izmena.dispose();
+
+                MainFrame.getInstance().updateDpPanelForCurrentSelection();
             });
 
             izmena.add(lblNaziv);

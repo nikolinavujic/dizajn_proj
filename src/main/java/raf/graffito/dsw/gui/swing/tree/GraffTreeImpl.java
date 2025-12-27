@@ -298,10 +298,16 @@ public class GraffTreeImpl implements GraffTree {
                 parent.add(new GraffTreeItem(pres));
                 if (frame.getCurrProject() == pr) {
                     frame.refreshProjectTabs(pr);
+                    frame.updateDpPanel(pres);
                 }
 
+                SwingUtilities.invokeLater(() -> {
+                    frame.updateDpPanel(pres);
+                    frame.repaint();
+                });
             }
             expandAndRefresh();
+            MainFrame.getInstance().refreshDpPanel();
             izbor.dispose();
         });
 
@@ -318,6 +324,8 @@ public class GraffTreeImpl implements GraffTree {
                     frame.addSlideTabs(slide);
                     frame.showSlide(slide);
                     frame.getImagePreviewPanel().setSlide(slide);
+
+                    frame.updateDpPanel(slide);
                 }
             }
             expandAndRefresh();
