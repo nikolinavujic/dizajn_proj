@@ -1,7 +1,9 @@
 package raf.graffito.dsw.state;
 
 import lombok.Setter;
+import raf.graffito.dsw.core.ApplicationFramework;
 import raf.graffito.dsw.gui.swing.command.AddElementCommand;
+import raf.graffito.dsw.gui.swing.message.TipPoruke;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.prototype.ImageItem;
@@ -37,7 +39,13 @@ public class AddState implements State {
                 if (selectedImageFile == null) return;
                 ImageItem item = new ImageItem("Image", slide, x, y, 150, 120, 0);
                 item.setImage(new ImageIcon(selectedImageFile.getAbsolutePath()).getImage());
-                item.setImagePath(selectedImageFile.getAbsolutePath()); // 🔥 postavi path!
+                item.setImagePath(selectedImageFile.getAbsolutePath());
+
+                // PROVERA DOSTUPNOG PROSTORA
+                if (!slide.getSpaceContext().checkSpace(slide, item)) {
+                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Nema dovoljno slobodnog prostora na slajdu (min 20%).", TipPoruke.GRESKA);
+                    return;
+                }
 
                 MainFrame.getInstance()
                         .getCommandManager()
@@ -47,12 +55,24 @@ public class AddState implements State {
             }
             case "logo" -> {
                 LogoItem logo = new LogoItem("Logo", slide, x, y, 120, 100, 0);
+
+                if (!slide.getSpaceContext().checkSpace(slide, logo)) {
+                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Nema dovoljno slobodnog prostora na slajdu (min 20%).", TipPoruke.GRESKA);
+                    return;
+                }
+
                 MainFrame.getInstance()
                         .getCommandManager()
                         .executeCommand(new AddElementCommand(slide, logo));
             }
             case "text" -> {
                 TextItem textItem = new TextItem("Text", slide, x, y, 200, 60, 0);
+
+                if (!slide.getSpaceContext().checkSpace(slide, textItem)) {
+                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Nema dovoljno slobodnog prostora na slajdu (min 20%).", TipPoruke.GRESKA);
+                    return;
+                }
+
                 MainFrame.getInstance()
                         .getCommandManager()
                         .executeCommand(new AddElementCommand(slide, textItem));

@@ -17,46 +17,77 @@ public class SaveTemplateAction extends AbstractGraffAction {
 
     public SaveTemplateAction() {
         putValue(NAME, "Save as Template");
+        putValue(SHORT_DESCRIPTION, "Save project as template");
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-
-        GraffTreeItem selected =
-                MainFrame.getInstance().getGraffTree().getSelectedNode();
+        GraffTreeItem selected = MainFrame.getInstance().getGraffTree().getSelectedNode();
 
         if (selected == null || !(selected.getGraffNode() instanceof Project project)) {
-            ApplicationFramework.getInstance()
-                    .getMessageGenerator()
-                    .generisiPoruku("Morate selektovati projekat.",
-                            TipPoruke.GRESKA);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Morate selektovati projekat.", TipPoruke.GRESKA);
             return;
         }
 
-        File dir = new File(TEMPLATE_DIR);
-        if (!dir.exists()) dir.mkdirs();
+        File templateDir = new File(TEMPLATE_DIR);
+        if (!templateDir.exists()) {
+            if (!templateDir.mkdirs()) {
+                ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Ne mogu da kreiram folder za šablone: " + templateDir.getAbsolutePath(), TipPoruke.GRESKA);
+                return;
+            }
+        }
 
-        JFileChooser chooser = new JFileChooser(dir);
+        JFileChooser chooser = new JFileChooser(templateDir);
+        chooser.setDialogTitle("Save Project as Template");
+        chooser.setApproveButtonText("Save");
+
+        // Postavi default ime fajla
+        chooser.setFileFilter(new javax.swing.filechooser.FileFilter() {
+            @Override
+            public boolean accept(File f) {
+                return f.isDirectory() || f.getName().toLowerCase().endsWith(".json");
+            }
+
+            @Override
+            public String getDescription() {
+                return "Template Files (*.json)";
+            }
+        });
+        // Podseti korisnika za ekstenziju
+        String defaultName = project.getTitle().replaceAll("[^a-zA-Z0-9]", "_") + "_template.json";
+        chooser.setSelectedFile(new File(templateDir, defaultName));
+
         if (chooser.showSaveDialog(MainFrame.getInstance()) != JFileChooser.APPROVE_OPTION)
             return;
 
         File file = chooser.getSelectedFile();
 
+        // Proveri ekstenziju
+        if (!file.getName().toLowerCase().endsWith(".json")) {
+            file = new File(file.getAbsolutePath() + ".json");
+        }
+
+        if (file.exists()) {
+            int response = JOptionPane.showConfirmDialog(
+                    MainFrame.getInstance(),
+                    "Fajl \"" + file.getName() + "\" već postoji. Da li želite da ga zamenite?",
+                    "Potvrda zamene",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+            if (response != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+
         try {
             Json json = new Json();
             json.saveProject(file, project);
 
-            ApplicationFramework.getInstance()
-                    .getMessageGenerator()
-                    .generisiPoruku("Šablon uspešno sačuvan.",
-                            TipPoruke.OBAVESTENJE);
-
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Šablon uspešno sačuvan.", TipPoruke.OBAVESTENJE);
         } catch (Exception ex) {
             ex.printStackTrace();
-            ApplicationFramework.getInstance()
-                    .getMessageGenerator()
-                    .generisiPoruku("Greška pri čuvanju šablona.",
-                            TipPoruke.GRESKA);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Greška pri čuvanju šablona.", TipPoruke.GRESKA);
         }
     }
 }

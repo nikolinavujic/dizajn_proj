@@ -1,6 +1,8 @@
 package raf.graffito.dsw.gui.swing.view;
 
 import raf.graffito.dsw.controller.ActionManager;
+import raf.graffito.dsw.core.ApplicationFramework;
+import raf.graffito.dsw.gui.swing.message.TipPoruke;
 import raf.graffito.dsw.model.bridge.*;
 
 import javax.swing.*;
@@ -18,8 +20,35 @@ public class MyMenuBar extends JMenuBar {
         fileMenu.add(actionManager.getDeleteNodeAction());
         fileMenu.add(actionManager.getChangeNameAction());
         add(fileMenu);
+
         JMenuItem menuItemAboutUs = new JMenuItem(actionManager.getAboutUs());
         add(menuItemAboutUs);
+
+        // Space Strategy menu
+        JMenu strategyMenu = new JMenu("Space Strategy");
+        strategyMenu.setMnemonic(KeyEvent.VK_S);
+
+        JMenuItem strategy1 = new JMenuItem("Strategy 1: Area Sum");
+        JMenuItem strategy2 = new JMenuItem("Strategy 2: Pixel Matrix");
+
+        strategy1.addActionListener(e -> {
+            if (MainFrame.getInstance().getSlideView() != null) {
+                MainFrame.getInstance().getSlideView().setSpaceCheckStrategy("areasum");
+                ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Strategy set: Area Sum (ne uzima u obzir preklapanje)", TipPoruke.OBAVESTENJE);
+            }
+        });
+
+        strategy2.addActionListener(e -> {
+            if (MainFrame.getInstance().getSlideView() != null) {
+                MainFrame.getInstance().getSlideView().setSpaceCheckStrategy("pixelmatrix");
+                ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Strategy set: Pixel Matrix (uzima u obzir preklapanje)", TipPoruke.OBAVESTENJE);
+            }
+        });
+
+        strategyMenu.add(strategy1);
+        strategyMenu.add(strategy2);
+        add(strategyMenu);
+
         // --------- Radio buttons za WindowMode ---------
         WindowModeMediator mediator = new WindowModeMediator();
 

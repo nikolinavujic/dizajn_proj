@@ -19,12 +19,9 @@ public class ElementItemDeserializer extends StdDeserializer<ElementItem> {
 
     @Override
     public ElementItem deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-
         JsonNode node = p.getCodec().readTree(p);
 
-        // -------------------------
         // PARENT = SLIDE
-        // -------------------------
         Object parentObj = ctxt.getAttribute("parent");
         if (!(parentObj instanceof Slide slide)) {
             throw new IOException("Slide parent nije postavljen za ElementItem");
@@ -39,9 +36,7 @@ public class ElementItemDeserializer extends StdDeserializer<ElementItem> {
         int y = node.get("y").asInt();
         int width = node.get("width").asInt();
         int height = node.get("height").asInt();
-        double rotation = node.has("rotation")
-                ? node.get("rotation").asDouble()
-                : 0.0;
+        double rotation = node.has("rotation") ? node.get("rotation").asDouble() : 0.0;
 
         // -------------------------
         // KONKRETNI TIP
@@ -56,7 +51,6 @@ public class ElementItemDeserializer extends StdDeserializer<ElementItem> {
                         x, y, width, height, rotation
                 );
 
-                // 🔥 KLJUČNA STVAR KOJA TI JE FALILA
                 if (node.has("imagePath")) {
                     img.setImagePath(node.get("imagePath").asText());
                     img.loadImage(); // 🔥 učitaj image iz imagePath
@@ -87,6 +81,9 @@ public class ElementItemDeserializer extends StdDeserializer<ElementItem> {
 
             default -> throw new IOException("Nepoznat ElementItem type: " + type);
         }
+
+        element.setSlide(slide);
+        element.setParent(slide);
 
         return element;
     }
