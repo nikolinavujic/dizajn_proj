@@ -21,7 +21,7 @@ public class SlideDeserializer extends StdDeserializer<Slide> {
     public Slide deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
         JsonNode node = p.getCodec().readTree(p);
 
-        String naziv = node.get("naziv").asText(); // naziv pre nego što kreiraš slide
+        String naziv = node.get("naziv").asText();
 
         Object parentObj = ctxt.getAttribute("parent");
         if (parentObj == null)
@@ -36,16 +36,14 @@ public class SlideDeserializer extends StdDeserializer<Slide> {
             throw new IOException("Nevalidan parent za Slide");
         }
 
-        // deserializacija elemenata
         if (node.has("elements")) {
             for (JsonNode elNode : node.get("elements")) {
-                ctxt.setAttribute("parent", slide); // postavi parent za elemente
+                ctxt.setAttribute("parent", slide);
                 ElementItem el = ctxt.readValue(elNode.traverse(p.getCodec()), ElementItem.class);
 
-                // 🔥 BITNO: Ako je element ImageItem, učitaj sliku odmah
                 if (el instanceof ImageItem imgItem) {
                     if (imgItem.getImagePath() != null && !imgItem.getImagePath().isEmpty()) {
-                        imgItem.loadImage(); // Učitaj sliku odmah
+                        imgItem.loadImage();
                     }
                 }
 

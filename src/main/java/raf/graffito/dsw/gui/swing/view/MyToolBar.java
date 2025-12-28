@@ -1,7 +1,5 @@
 package raf.graffito.dsw.gui.swing.view;
 
-import raf.graffito.dsw.model.bridge.*;
-
 import javax.swing.*;
 
 public class MyToolBar extends JToolBar {
@@ -21,10 +19,10 @@ public class MyToolBar extends JToolBar {
         add(mainFrame.getActionManager().getChangeNameAction());
         add(mainFrame.getActionManager().getUndoAction());
         add(mainFrame.getActionManager().getRedoAction());
-        add(mainFrame.getActionManager().getSaveProjectAction());
         add(mainFrame.getActionManager().getSaveAsProjectAction());
-        add(mainFrame.getActionManager().getSaveTemplateAction());
+        add(mainFrame.getActionManager().getSaveProjectAction());
         add(mainFrame.getActionManager().getLoadProjectAction());
+        add(mainFrame.getActionManager().getSaveTemplateAction());
         add(mainFrame.getActionManager().getLoadTemplateAction());
     }
 }

@@ -3,6 +3,7 @@ package raf.graffito.dsw.prototype;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
+import raf.graffito.dsw.model.proxy.ImageProxy;
 import raf.graffito.dsw.model.structures.Slide;
 
 import javax.swing.*;
@@ -13,10 +14,10 @@ import java.io.File;
 
 @Getter
 @Setter
-
 public class ImageItem extends ElementItem implements Prototype {
     private transient Image image;
     private String imagePath;
+    private transient ImageProxy imageProxy;
 
     public ImageItem(String type, Slide slide, int x, int y, int width, int height, double rotation) {
         super(type, slide, x, y, width, height, rotation);
@@ -35,7 +36,10 @@ public class ImageItem extends ElementItem implements Prototype {
         }
 
         if (image == null && imagePath != null && !imagePath.isEmpty()) {
-            loadImage();
+            if (imageProxy == null) {
+                imageProxy = new ImageProxy(imagePath);
+            }
+            image = imageProxy.getImage();
         }
 
         if (image != null) {
@@ -53,7 +57,6 @@ public class ImageItem extends ElementItem implements Prototype {
             g2.drawRect(getX() - 2, getY() - 2, getWidth() + 4, getHeight() + 4);
         }
 
-        // Restore transform
         g2.setTransform(before);
     }
 
@@ -69,14 +72,10 @@ public class ImageItem extends ElementItem implements Prototype {
                 this.getWidth(), this.getHeight(),
                 this.getRotation());
 
-        // Kopirajte imagePath
         clone.setImagePath(this.getImagePath());
 
-        // Ako postoji slika, kopirajte je
         if (this.getImagePath() != null && !this.getImagePath().isEmpty()) {
-            clone.loadImage();
         } else if (this.image != null) {
-            // Fallback: kopirajte sliku direktno
             BufferedImage bufferedImage = new BufferedImage(
                     this.image.getWidth(null),
                     this.image.getHeight(null),
@@ -92,19 +91,21 @@ public class ImageItem extends ElementItem implements Prototype {
 
     public void setImagePath(String path) {
         if (path != null) {
-            // Konvertuj apsolutnu putanju u relativnu (ako je moguće)
             File projectDir = new File(System.getProperty("user.dir"));
             File imageFile = new File(path);
 
             try {
-                // Pokušaj da dobiješ relativnu putanju
                 this.imagePath = projectDir.toPath().relativize(imageFile.toPath()).toString();
             } catch (Exception e) {
-                // Ako ne može relativna, ostavi apsolutnu
                 this.imagePath = path;
             }
+
+            this.imageProxy = null;
+            this.image = null;
         } else {
             this.imagePath = null;
+            this.imageProxy = null;
+            this.image = null;
         }
     }
 
@@ -115,30 +116,44 @@ public class ImageItem extends ElementItem implements Prototype {
             return;
         }
 
-        try {
-            File imageFile;
-
-            // Proveri da li je putanja relativna ili apsolutna
-            if (new File(imagePath).isAbsolute()) {
-                imageFile = new File(imagePath);
-            } else {
-                // Ako je relativna, dodaj relativno na projektni direktorijum
-                imageFile = new File(System.getProperty("user.dir"), imagePath);
-            }
-
-            if (!imageFile.exists()) {
-                System.err.println("ImageItem: Fajl ne postoji: " + imageFile.getAbsolutePath());
-                return;
-            }
-
-            image = new ImageIcon(imageFile.getAbsolutePath()).getImage();
-
-            if (image == null) {
-                System.err.println("ImageItem: Nije moguće učitati sliku: " + imageFile.getAbsolutePath());
-            }
-        } catch (Exception e) {
-            System.err.println("ImageItem: Greška pri učitavanju slike: " + e.getMessage());
-            e.printStackTrace();
+        if (imageProxy == null) {
+            imageProxy = new ImageProxy(imagePath);
         }
+
+        this.image = imageProxy.getImage();
+
+        if (this.image == null) {
+            try {
+                File imageFile;
+
+                if (new File(imagePath).isAbsolute()) {
+                    imageFile = new File(imagePath);
+                } else {
+                    imageFile = new File(System.getProperty("user.dir"), imagePath);
+                }
+
+                if (!imageFile.exists()) {
+                    System.err.println("ImageItem: Fajl ne postoji: " + imageFile.getAbsolutePath());
+                    return;
+                }
+
+                image = new ImageIcon(imageFile.getAbsolutePath()).getImage();
+
+                if (image == null) {
+                    System.err.println("ImageItem: Nije moguće učitati sliku: " + imageFile.getAbsolutePath());
+                }
+            } catch (Exception e) {
+                System.err.println("ImageItem: Greška pri učitavanju slike: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+    }
+
+    @JsonIgnore
+    public ImageProxy getImageProxy() {
+        if (imageProxy == null && imagePath != null && !imagePath.isEmpty()) {
+            imageProxy = new ImageProxy(imagePath);
+        }
+        return imageProxy;
     }
 }

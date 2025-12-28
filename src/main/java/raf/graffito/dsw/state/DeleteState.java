@@ -11,14 +11,13 @@ import java.awt.event.MouseWheelEvent;
 import java.util.List;
 
 public class DeleteState implements State {
+
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
         Slide slide = sv.getSlide();
         List<ElementItem> toDelete = List.copyOf(sv.getSlide().getSelectedElements());
         for (ElementItem el : toDelete) {
-            MainFrame.getInstance()
-                    .getCommandManager()
-                    .executeCommand(new DeleteElementCommand(slide, el));
+            MainFrame.getInstance().getCommandManager().executeCommand(new DeleteElementCommand(slide, el));
 
         }
         sv.clearSelection();

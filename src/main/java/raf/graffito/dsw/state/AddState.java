@@ -20,11 +20,9 @@ import java.io.File;
 @Setter
 
 public class AddState implements State {
-
     private String addMode = null; // "image", "logo", "text"
     private File selectedImageFile = null;
-    private ImageItem tempImageItem; // privremeni ImageItem sa učitanom slikom
-
+    private ImageItem tempImageItem;
 
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
@@ -41,15 +39,12 @@ public class AddState implements State {
                 item.setImage(new ImageIcon(selectedImageFile.getAbsolutePath()).getImage());
                 item.setImagePath(selectedImageFile.getAbsolutePath());
 
-                // PROVERA DOSTUPNOG PROSTORA
                 if (!slide.getSpaceContext().checkSpace(slide, item)) {
                     ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Nema dovoljno slobodnog prostora na slajdu (min 20%).", TipPoruke.GRESKA);
                     return;
                 }
 
-                MainFrame.getInstance()
-                        .getCommandManager()
-                        .executeCommand(new AddElementCommand(slide, item));
+                MainFrame.getInstance().getCommandManager().executeCommand(new AddElementCommand(slide, item));
 
                 MainFrame.getInstance().getImagePreviewPanel().setSlide(slide);
             }
@@ -61,9 +56,7 @@ public class AddState implements State {
                     return;
                 }
 
-                MainFrame.getInstance()
-                        .getCommandManager()
-                        .executeCommand(new AddElementCommand(slide, logo));
+                MainFrame.getInstance().getCommandManager().executeCommand(new AddElementCommand(slide, logo));
             }
             case "text" -> {
                 TextItem textItem = new TextItem("Text", slide, x, y, 200, 60, 0);
@@ -73,10 +66,8 @@ public class AddState implements State {
                     return;
                 }
 
-                MainFrame.getInstance()
-                        .getCommandManager()
-                        .executeCommand(new AddElementCommand(slide, textItem));
-                sv.startTextEditing(textItem); // odmah TextField
+                MainFrame.getInstance().getCommandManager().executeCommand(new AddElementCommand(slide, textItem));
+                sv.startTextEditing(textItem);
             }
         }
         slide.notifySubscribers();

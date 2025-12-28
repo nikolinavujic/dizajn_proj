@@ -4,10 +4,8 @@ import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.prototype.ElementItem;
 
 public class DeleteElementCommand implements Command {
-
     private final Slide slide;
     private final ElementItem element;
-    //private int index; // zapamtimo poziciju
 
     public DeleteElementCommand(Slide slide, ElementItem element) {
         this.slide = slide;
@@ -16,7 +14,6 @@ public class DeleteElementCommand implements Command {
 
     @Override
     public void execute() {
-        //index = slide.getElements().indexOf(element);
         slide.removeElement(element);
     }
 

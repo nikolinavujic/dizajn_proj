@@ -1,4 +1,4 @@
-package raf.graffito.dsw.view;
+package raf.graffito.dsw.model.proxy;
 
 import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.observer.ISubscriber;
@@ -10,7 +10,6 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 public class ImagePreviewPanel extends JPanel implements ISubscriber {
-
     private Slide slide;
 
     public ImagePreviewPanel() {
@@ -19,15 +18,12 @@ public class ImagePreviewPanel extends JPanel implements ISubscriber {
     }
 
     public void setSlide(Slide newSlide) {
-
-        // 🔥 ODJAVA SA STAROG SLAJDA
         if (this.slide != null) {
             this.slide.removeSubscriber(this);
         }
 
         this.slide = newSlide;
 
-        // 🔥 TOTALNI RESET UI-a
         removeAll();
 
         if (this.slide != null) {
@@ -44,13 +40,12 @@ public class ImagePreviewPanel extends JPanel implements ISubscriber {
 
         if (slide == null) return;
 
-        // Sprečava dodavanje istih slika
         java.util.Set<Image> alreadyAddedImages = new java.util.HashSet<>();
 
         for (ElementItem el : slide.getElements()) {
             if (el instanceof ImageItem imgItem) {
                 Image img = imgItem.getImage();
-                if (img == null) continue; // preskoči element bez slike
+                if (img == null) continue;
                 if (!alreadyAddedImages.contains(img)) {
                     add(createThumbnail(imgItem));
                     alreadyAddedImages.add(img);
@@ -65,9 +60,14 @@ public class ImagePreviewPanel extends JPanel implements ISubscriber {
 
     private JComponent createThumbnail(ImageItem imgItem) {
         Image img = imgItem.getImage();
+        String imagePath = imgItem.getImagePath();
+
+        if (imagePath != null && !imagePath.isEmpty()) {
+            ImageProxy proxy = new ImageProxy(imagePath);
+            img = proxy.getImage();
+        }
 
         if (img == null) {
-            // opcionalno: napravi placeholder sliku
             img = new BufferedImage(90, 70, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g2 = (Graphics2D) img.getGraphics();
             g2.setColor(Color.LIGHT_GRAY);

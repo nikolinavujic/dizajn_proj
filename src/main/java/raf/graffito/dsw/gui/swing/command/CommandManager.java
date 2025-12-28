@@ -4,7 +4,6 @@ import java.util.Stack;
 
 
 public class CommandManager {
-
     private final Stack<Command> undoStack = new Stack<>();
     private final Stack<Command> redoStack = new Stack<>();
 
@@ -19,8 +18,7 @@ public class CommandManager {
             Command cmd = undoStack.pop();
             cmd.undo();
             redoStack.push(cmd);
-        }
-        else{
+        } else {
             System.out.println("Ne moze undo");
         }
     }
@@ -30,8 +28,7 @@ public class CommandManager {
             Command cmd = redoStack.pop();
             cmd.execute();
             undoStack.push(cmd);
-        }
-        else{
+        } else {
             System.out.println("Ne moze redo");
         }
     }

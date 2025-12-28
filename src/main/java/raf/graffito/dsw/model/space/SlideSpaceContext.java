@@ -4,7 +4,6 @@ import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.prototype.ElementItem;
 
 public class SlideSpaceContext {
-
     private SpaceCheckStrategy strategy;
 
     public void setStrategy(SpaceCheckStrategy strategy) {

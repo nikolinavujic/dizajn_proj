@@ -45,4 +45,3 @@ public abstract class ColorDecorator implements GraffColor {
         return base.getColorRGB();
     }
 }
-

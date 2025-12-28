@@ -8,25 +8,19 @@ import raf.graffito.dsw.prototype.ElementItem;
 import java.awt.*;
 
 public class ResizeStrategy implements Strategy {
-
     public static final int MIN_SIZE = 20;
 
     @Override
-    public void execute(ElementItem item,
-                        Context ctx,
-                        Point startMouse,
-                        Point currentMouse) {
-
+    public void execute(ElementItem item, Context ctx, Point startMouse, Point currentMouse) {
         Rectangle start = ctx.getStartBounds();
         HandlePosition handle = ctx.getHandle();
+        double rotation = Math.toRadians(item.getRotation());
 
         double dx = currentMouse.x - startMouse.x;
         double dy = currentMouse.y - startMouse.y;
 
-        double angle = Math.toRadians(item.getRotation());
-
-        double localDx =  dx * Math.cos(angle) + dy * Math.sin(angle);
-        double localDy = -dx * Math.sin(angle) + dy * Math.cos(angle);
+        double localDx = dx * Math.cos(rotation) + dy * Math.sin(rotation);
+        double localDy = -dx * Math.sin(rotation) + dy * Math.cos(rotation);
 
         int x = start.x;
         int y = start.y;
@@ -34,51 +28,82 @@ public class ResizeStrategy implements Strategy {
         int h = start.height;
 
         switch (handle) {
+            case EAST:
+                w += localDx;
+                if (w < MIN_SIZE) w = MIN_SIZE;
+                break;
 
-            case EAST -> w += localDx;
-            case SOUTH -> h += localDy;
+            case WEST:
+                x += localDx;
+                w -= localDx;
+                if (w < MIN_SIZE) {
+                    x -= (MIN_SIZE - w);
+                    w = MIN_SIZE;
+                }
+                break;
 
-            case SOUTH_EAST -> {
+            case SOUTH:
+                h += localDy;
+                if (h < MIN_SIZE) h = MIN_SIZE;
+                break;
+
+            case NORTH:
+                y += localDy;
+                h -= localDy;
+                if (h < MIN_SIZE) {
+                    y -= (MIN_SIZE - h);
+                    h = MIN_SIZE;
+                }
+                break;
+
+            case SOUTH_EAST:
                 w += localDx;
                 h += localDy;
-            }
+                if (w < MIN_SIZE) w = MIN_SIZE;
+                if (h < MIN_SIZE) h = MIN_SIZE;
+                break;
 
-            case WEST -> {
+            case SOUTH_WEST:
                 x += localDx;
                 w -= localDx;
-            }
-
-            case NORTH -> {
                 y += localDy;
                 h -= localDy;
-            }
+                if (w < MIN_SIZE) {
+                    x -= (MIN_SIZE - w);
+                    w = MIN_SIZE;
+                }
+                if (h < MIN_SIZE) {
+                    y -= (MIN_SIZE - h);
+                    h = MIN_SIZE;
+                }
+                break;
 
-            case NORTH_WEST -> {
-                x += localDx;
-                y += localDy;
-                w -= localDx;
-                h -= localDy;
-            }
-
-            case NORTH_EAST -> {
-                y += localDy;
+            case NORTH_EAST:
                 w += localDx;
+                y += localDy;
                 h -= localDy;
-            }
+                if (w < MIN_SIZE) w = MIN_SIZE;
+                if (h < MIN_SIZE) {
+                    y -= (MIN_SIZE - h);
+                    h = MIN_SIZE;
+                }
+                break;
 
-            case SOUTH_WEST -> {
+            case NORTH_WEST:
                 x += localDx;
                 w -= localDx;
-                h += localDy;
-            }
-
-            default -> {
-                return; // NONE ili ROTATE
-            }
+                y += localDy;
+                h -= localDy;
+                if (w < MIN_SIZE) {
+                    x -= (MIN_SIZE - w);
+                    w = MIN_SIZE;
+                }
+                if (h < MIN_SIZE) {
+                    y -= (MIN_SIZE - h);
+                    h = MIN_SIZE;
+                }
+                break;
         }
-
-        if (w < MIN_SIZE) w = MIN_SIZE;
-        if (h < MIN_SIZE) h = MIN_SIZE;
 
         item.setX(x);
         item.setY(y);
@@ -86,4 +111,3 @@ public class ResizeStrategy implements Strategy {
         item.setHeight(h);
     }
 }
-

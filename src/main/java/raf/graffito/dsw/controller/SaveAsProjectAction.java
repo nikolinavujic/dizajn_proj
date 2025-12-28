@@ -1,4 +1,5 @@
 package raf.graffito.dsw.controller;
+
 import raf.graffito.dsw.core.ApplicationFramework;
 import raf.graffito.dsw.gui.swing.message.TipPoruke;
 import raf.graffito.dsw.gui.swing.tree.model.GraffTreeItem;
@@ -12,13 +13,11 @@ import java.awt.event.KeyEvent;
 import java.io.File;
 
 public class SaveAsProjectAction extends AbstractGraffAction {
-
     private static final String ICON_PATH = "/images/save-as.png";
     private static final String ACTION_NAME = "Save as for project";
 
-
     public SaveAsProjectAction() {
-        putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_Q, ActionEvent.CTRL_MASK)); //Q je placeholder
+        putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_Q, ActionEvent.CTRL_MASK));
         putValue(SMALL_ICON, loadIcon(ICON_PATH));
         putValue(NAME, ACTION_NAME);
         putValue(SHORT_DESCRIPTION, ACTION_NAME);
@@ -30,10 +29,7 @@ public class SaveAsProjectAction extends AbstractGraffAction {
                 MainFrame.getInstance().getGraffTree().getSelectedNode();
 
         if (selected == null || !(selected.getGraffNode() instanceof Project project)) {
-            ApplicationFramework.getInstance()
-                    .getMessageGenerator()
-                    .generisiPoruku("Morate selektovati projekat.",
-                            TipPoruke.GRESKA);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Morate selektovati projekat.", TipPoruke.GRESKA);
             return;
         }
 
@@ -49,18 +45,11 @@ public class SaveAsProjectAction extends AbstractGraffAction {
 
             project.setFilePath(file.getAbsolutePath());
 
-            ApplicationFramework.getInstance()
-                    .getMessageGenerator()
-                    .generisiPoruku("Projekat uspešno sačuvan.",
-                            TipPoruke.OBAVESTENJE);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Projekat uspešno sačuvan.", TipPoruke.OBAVESTENJE);
 
         } catch (Exception ex) {
             ex.printStackTrace();
-            ApplicationFramework.getInstance()
-                    .getMessageGenerator()
-                    .generisiPoruku("Greška pri snimanju projekta.",
-                            TipPoruke.GRESKA);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Greška pri snimanju projekta.", TipPoruke.GRESKA);
         }
     }
 }
-

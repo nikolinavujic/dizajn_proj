@@ -21,7 +21,6 @@ public class DeleteNodeAction extends AbstractGraffAction {
         putValue(SHORT_DESCRIPTION, ACTION_NAME);
     }
 
-
     @Override
     public void actionPerformed(ActionEvent e) {
         GraffTreeItem selektovaniCvor = MainFrame.getInstance().getGraffTree().getSelectedNode();

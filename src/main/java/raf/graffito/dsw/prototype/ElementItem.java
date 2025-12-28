@@ -12,7 +12,6 @@ import java.awt.geom.Point2D;
 @Setter
 @Getter
 public abstract class ElementItem extends GraffLeaf implements Prototype {
-
     private String type;
     private int x, y, width, height, initialWidth, initialHeight;
     private double rotation;
@@ -49,14 +48,9 @@ public abstract class ElementItem extends GraffLeaf implements Prototype {
         Point2D.Double dst = new Point2D.Double();
         inv.transform(src, dst);
 
-        return dst.x >= x && dst.x <= x + width &&
-                dst.y >= y && dst.y <= y + height;
+        return dst.x >= x && dst.x <= x + width && dst.y >= y && dst.y <= y + height;
     }
 
-    public void moveBy(int dx, int dy) {
-        x += dx;
-        y += dy;
-    }
     public Rectangle getRotatedBounds() {
         double theta = Math.toRadians(rotation);
 
@@ -68,23 +62,4 @@ public abstract class ElementItem extends GraffLeaf implements Prototype {
 
     @Override
     public abstract Prototype clone();
-
-    public Rectangle[] getHandleRects() {
-        int x = getX();
-        int y = getY();
-        int w = getWidth();
-        int h = getHeight();
-        int size = 10; // veličina handle-a
-
-        return new Rectangle[]{
-                new Rectangle(x - size, y - size, size, size),             // TL
-                new Rectangle(x + w / 2 - size / 2, y - size, size, size),    // T
-                new Rectangle(x + w, y - size, size, size),               // TR
-                new Rectangle(x + w, y + h / 2 - size / 2, size, size),       // R
-                new Rectangle(x + w, y + h, size, size),                  // BR
-                new Rectangle(x + w / 2 - size / 2, y + h, size, size),       // B
-                new Rectangle(x - size, y + h, size, size),               // BL
-                new Rectangle(x - size, y + h / 2 - size / 2, size, size)     // L
-        };
-    }
 }

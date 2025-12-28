@@ -14,6 +14,7 @@ import raf.graffito.dsw.observer.IPublisher;
 import raf.graffito.dsw.observer.ISubscriber;
 import raf.graffito.dsw.view.PresentationView;
 import raf.graffito.dsw.view.SlideView;
+
 import javax.swing.*;
 import javax.swing.tree.DefaultTreeModel;
 import java.awt.*;
@@ -47,7 +48,6 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
     @Override
     public void addChild(GraffNode child) {
         if (child instanceof Presentation pres) {
-            // Numerisanje prezentacija
             String base = "Presentation ";
             String newName = base + nextPresentationNum;
             while (findByName(newName) != null) {
@@ -67,12 +67,10 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
                 });
             }
         } else if (child instanceof Slide slide) {
-            // Broj slajda računamo samo u ovom projektu
             int slideNum = 1;
             String base = "Slide ";
             String name = base + slideNum;
 
-            // Proveravamo da li već postoji slajd sa tim imenom u ovom projektu
             boolean exists;
             do {
                 exists = false;
@@ -99,7 +97,6 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
         SwingUtilities.invokeLater(() -> {
             JTabbedPane tabbedPane = MainFrame.getInstance().getTabbedPane();
 
-            // 1. Brisanje taba
             if (child instanceof Slide sl) {
                 for (int i = tabbedPane.getTabCount() - 1; i >= 0; i--) {
                     Component comp = tabbedPane.getComponentAt(i);
@@ -116,7 +113,6 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
                 }
             }
 
-            // 2. Ako je projekat prazan, ukloni ga iz stabla i prikaži obaveštenje
             if (getChildren().isEmpty() && getParent() instanceof Workspace ws) {
                 ws.removeChild(this);
                 GraffTreeView treeView = MainFrame.getInstance().getGraffTree().getGraffTreeView();
@@ -127,8 +123,7 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
                     model.removeNodeFromParent(zaBrisanje);
                     SwingUtilities.updateComponentTreeUI(treeView);
                 }
-                ApplicationFramework.getInstance().getMessageGenerator()
-                        .generisiPoruku("Projekat je obrisan jer nema vise sadrzaja!", TipPoruke.OBAVESTENJE);
+                ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Projekat je obrisan jer nema vise sadrzaja!", TipPoruke.OBAVESTENJE);
             }
         });
     }
@@ -197,6 +192,7 @@ public class Project extends GraffNodeComposite implements Serializable, IPublis
     public Color getAWTColor() {
         return new Color(graffColor.getR(), graffColor.getG(), graffColor.getB());
     }
+
     @Override
     public String getColorRGB() {
         return graffColor.getColorRGB();

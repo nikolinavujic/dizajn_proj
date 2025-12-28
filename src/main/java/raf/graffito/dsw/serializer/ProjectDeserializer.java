@@ -23,18 +23,12 @@ public class ProjectDeserializer extends StdDeserializer<Project> {
 
         JsonNode node = p.getCodec().readTree(p);
 
-        Workspace workspace = ApplicationFramework.getInstance()
-                .getGraffRepository()
-                .getWorkspace();
+        Workspace workspace = ApplicationFramework.getInstance().getGraffRepository().getWorkspace();
 
         if (node.get("title") == null || node.get("author") == null) {
             throw new IOException("Neispravan JSON fajl");
         }
-        Project project = new Project(
-                workspace,
-                node.get("title").asText(),
-                node.get("author").asText()
-        );
+        Project project = new Project(workspace, node.get("title").asText(), node.get("author").asText());
 
         if (node.has("graffColor")) {
             JsonNode colorNode = node.get("graffColor");
@@ -51,14 +45,10 @@ public class ProjectDeserializer extends StdDeserializer<Project> {
             for (JsonNode childNode : node.get("children")) {
                 ctxt.setAttribute("parent", project);
 
-                // 🔥 bitno: proveri type
                 String type = childNode.has("type") ? childNode.get("type").asText() : "presentation";
 
                 if (type.equalsIgnoreCase("presentation")) {
-                    Presentation pres = ctxt.readValue(
-                            childNode.traverse(p.getCodec()),
-                            Presentation.class
-                    );
+                    Presentation pres = ctxt.readValue(childNode.traverse(p.getCodec()), Presentation.class);
                     pres.setParent(project);
                     project.getChildren().add(pres);
                 } else if (type.equalsIgnoreCase("slide")) {

@@ -37,13 +37,9 @@ public class PresentationView extends JPanel implements ISubscriber {
 
         SlideView sv = new SlideView(slide);
 
-        // Add subscriber only once
         if (!slide.getSubscribers().contains(sv)) {
             slide.addSubscriber(sv);
         }
-
-        // FIX: Do NOT update DP panel here when showing slide in presentation
-        // The DP panel should stay with presentation info
 
         sv.setTree((GraffTreeImpl) MainFrame.getInstance().getGraffTree());
 
@@ -54,7 +50,6 @@ public class PresentationView extends JPanel implements ISubscriber {
         currentSlideView = sv;
         MainFrame.getInstance().setSlideView(sv);
 
-        // FIX: Update image preview but not DP panel
         MainFrame.getInstance().getImagePreviewPanel().setSlide(slide);
     }
 

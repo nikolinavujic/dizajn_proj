@@ -14,8 +14,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class MoveState implements State {
-
-    // mapira svaki selektovani element na njegov Context
     private Map<ElementItem, Context> elementContexts = new HashMap<>();
     private Point startMouse;
 
@@ -31,7 +29,6 @@ public class MoveState implements State {
         startMouse = e.getPoint();
         elementContexts.clear();
 
-        // za svaki selektovani element kreiramo Context
         for (ElementItem el : sv.getSlide().getSelectedElements()) {
             Context ctx = new Context(new MoveStrategy());
             ctx.setStartBounds(new Rectangle(el.getX(), el.getY(), el.getWidth(), el.getHeight()));
@@ -68,16 +65,9 @@ public class MoveState implements State {
             int endY = el.getY();
 
             if (startX != endX || startY != endY) {
-                MoveCommand cmd = new MoveCommand(
-                        sv.getSlide(),
-                        el,
-                        startX, startY,
-                        endX, endY
-                );
+                MoveCommand cmd = new MoveCommand(sv.getSlide(), el, startX, startY, endX, endY);
 
-                MainFrame.getInstance()
-                        .getCommandManager()
-                        .executeCommand(cmd);
+                MainFrame.getInstance().getCommandManager().executeCommand(cmd);
             }
         }
 

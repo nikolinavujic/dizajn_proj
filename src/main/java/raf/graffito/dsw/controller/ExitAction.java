@@ -20,4 +20,3 @@ public class ExitAction extends AbstractGraffAction {
         System.exit(0);
     }
 }
-    

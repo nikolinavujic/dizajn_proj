@@ -14,10 +14,8 @@ import java.io.File;
 
 
 public class SaveProjectAction extends AbstractGraffAction {
-
     private static final String ICON_PATH = "/images/save-icon.png";
     private static final String ACTION_NAME = "Save project";
-
 
     public SaveProjectAction() {
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_S, ActionEvent.CTRL_MASK));
@@ -28,14 +26,10 @@ public class SaveProjectAction extends AbstractGraffAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        GraffTreeItem selected =
-                MainFrame.getInstance().getGraffTree().getSelectedNode();
+        GraffTreeItem selected = MainFrame.getInstance().getGraffTree().getSelectedNode();
 
         if (selected == null || !(selected.getGraffNode() instanceof Project project)) {
-            ApplicationFramework.getInstance()
-                    .getMessageGenerator()
-                    .generisiPoruku("Morate selektovati projekat.",
-                            TipPoruke.GRESKA);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Morate selektovati projekat.", TipPoruke.GRESKA);
             return;
         }
 
@@ -44,8 +38,7 @@ public class SaveProjectAction extends AbstractGraffAction {
 
             if (project.getFilePath() != null) {
                 file = new File(project.getFilePath());
-            }
-            else {
+            } else {
                 JFileChooser chooser = new JFileChooser();
                 if (chooser.showSaveDialog(MainFrame.getInstance()) != JFileChooser.APPROVE_OPTION)
                     return;
@@ -56,17 +49,11 @@ public class SaveProjectAction extends AbstractGraffAction {
             Json json = new Json();
             json.saveProject(file, project);
 
-            ApplicationFramework.getInstance()
-                    .getMessageGenerator()
-                    .generisiPoruku("Projekat uspešno sačuvan.",
-                            TipPoruke.OBAVESTENJE);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Projekat uspešno sačuvan.", TipPoruke.OBAVESTENJE);
 
         } catch (Exception ex) {
             ex.printStackTrace();
-            ApplicationFramework.getInstance()
-                    .getMessageGenerator()
-                    .generisiPoruku("Greška pri snimanju projekta.",
-                            TipPoruke.GRESKA);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Greška pri snimanju projekta.", TipPoruke.GRESKA);
         }
     }
 }

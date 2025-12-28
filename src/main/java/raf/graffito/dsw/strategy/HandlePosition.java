@@ -12,5 +12,3 @@ public enum HandlePosition {
     ROTATE,
     NONE
 }
-
-

@@ -12,12 +12,13 @@ import java.awt.event.ActionEvent;
 import java.io.File;
 
 public class SaveTemplateAction extends AbstractGraffAction {
-
     private static final String TEMPLATE_DIR = "src/main/resources/templates";
+    private static final String ICON_PATH = "/images/savetemplate.png";
 
     public SaveTemplateAction() {
         putValue(NAME, "Save as Template");
         putValue(SHORT_DESCRIPTION, "Save project as template");
+        putValue(SMALL_ICON, loadIcon(ICON_PATH));
     }
 
     @Override
@@ -41,7 +42,6 @@ public class SaveTemplateAction extends AbstractGraffAction {
         chooser.setDialogTitle("Save Project as Template");
         chooser.setApproveButtonText("Save");
 
-        // Postavi default ime fajla
         chooser.setFileFilter(new javax.swing.filechooser.FileFilter() {
             @Override
             public boolean accept(File f) {
@@ -53,7 +53,7 @@ public class SaveTemplateAction extends AbstractGraffAction {
                 return "Template Files (*.json)";
             }
         });
-        // Podseti korisnika za ekstenziju
+
         String defaultName = project.getTitle().replaceAll("[^a-zA-Z0-9]", "_") + "_template.json";
         chooser.setSelectedFile(new File(templateDir, defaultName));
 
@@ -62,7 +62,6 @@ public class SaveTemplateAction extends AbstractGraffAction {
 
         File file = chooser.getSelectedFile();
 
-        // Proveri ekstenziju
         if (!file.getName().toLowerCase().endsWith(".json")) {
             file = new File(file.getAbsolutePath() + ".json");
         }

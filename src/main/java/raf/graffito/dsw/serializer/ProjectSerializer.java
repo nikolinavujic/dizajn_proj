@@ -16,7 +16,6 @@ public class ProjectSerializer extends StdSerializer<Project> {
 
     @Override
     public void serialize(Project project, JsonGenerator gen, SerializerProvider provider) throws IOException {
-
         gen.writeStartObject();
 
         gen.writeStringField("type", "project");
@@ -33,7 +32,7 @@ public class ProjectSerializer extends StdSerializer<Project> {
 
         gen.writeArrayFieldStart("children");
         for (GraffNode child : project.getChildren()) {
-            gen.writeObject(child);   // Presentation / Slide
+            gen.writeObject(child);
         }
         gen.writeEndArray();
 

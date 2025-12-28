@@ -2,7 +2,6 @@ package raf.graffito.dsw.prototype;
 
 import lombok.Getter;
 import lombok.Setter;
-import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.structures.Slide;
 
 import java.awt.*;
@@ -12,6 +11,7 @@ import java.awt.geom.AffineTransform;
 @Setter
 public class TextItem extends ElementItem {
     private String text = "Text";
+
     public TextItem(String type, Slide slide, int x, int y, int width, int height, double rotation) {
         super(type, slide, x, y, width, height, rotation);
     }

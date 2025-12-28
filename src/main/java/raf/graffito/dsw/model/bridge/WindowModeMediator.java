@@ -9,6 +9,6 @@ public class WindowModeMediator {
 
     public void setMode(WindowMode mode) {
         currentMode = mode;
-        if(currentMode != null) currentMode.apply();
+        if (currentMode != null) currentMode.apply();
     }
 }

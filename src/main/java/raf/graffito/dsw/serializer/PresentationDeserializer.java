@@ -24,20 +24,13 @@ public class PresentationDeserializer extends StdDeserializer<Presentation> {
         if (parent == null)
             throw new IOException("Parent Project nije postavljen");
 
-        // 🔥 BITNO
-        Presentation pres = new Presentation(
-                parent,
-                node.get("naziv").asText()
-        );
+        Presentation pres = new Presentation(parent, node.get("naziv").asText());
 
         if (node.has("children")) {
             for (JsonNode slideNode : node.get("children")) {
                 ctxt.setAttribute("parent", pres);
 
-                Slide slide = ctxt.readValue(
-                        slideNode.traverse(p.getCodec()),
-                        Slide.class
-                );
+                Slide slide = ctxt.readValue(slideNode.traverse(p.getCodec()), Slide.class);
                 slide.setParent(pres);
                 pres.getChildren().add(slide);
             }
@@ -45,5 +38,4 @@ public class PresentationDeserializer extends StdDeserializer<Presentation> {
 
         return pres;
     }
-
 }

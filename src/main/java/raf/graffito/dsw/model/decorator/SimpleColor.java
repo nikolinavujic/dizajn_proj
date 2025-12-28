@@ -16,18 +16,34 @@ public class SimpleColor implements GraffColor {
     }
 
     @Override
-    public int getR() { return r; }
-    @Override
-    public int getG() { return g; }
-    @Override
-    public int getB() { return b; }
+    public int getR() {
+        return r;
+    }
 
     @Override
-    public void setR(int r) { this.r = r; }
+    public int getG() {
+        return g;
+    }
+
     @Override
-    public void setG(int g) { this.g = g; }
+    public int getB() {
+        return b;
+    }
+
     @Override
-    public void setB(int b) { this.b = b; }
+    public void setR(int r) {
+        this.r = r;
+    }
+
+    @Override
+    public void setG(int g) {
+        this.g = g;
+    }
+
+    @Override
+    public void setB(int b) {
+        this.b = b;
+    }
 
     @Override
     public String getColorRGB() {

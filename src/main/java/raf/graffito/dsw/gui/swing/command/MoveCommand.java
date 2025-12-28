@@ -4,17 +4,13 @@ import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.prototype.ElementItem;
 
 public class MoveCommand implements Command {
-
     private final Slide slide;
     private final ElementItem element;
 
     private final int xBefore, yBefore;
     private final int xAfter, yAfter;
 
-    public MoveCommand(Slide slide, ElementItem element,
-                       int xBefore, int yBefore,
-                       int xAfter, int yAfter) {
-
+    public MoveCommand(Slide slide, ElementItem element, int xBefore, int yBefore, int xAfter, int yAfter) {
         this.slide = slide;
         this.element = element;
         this.xBefore = xBefore;

@@ -121,11 +121,9 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
                 }
                 if (node instanceof Presentation pres) {
                     pres.setNaziv(novoIme);
-                }
-                else if (node instanceof Slide slide) {
+                } else if (node instanceof Slide slide) {
                     slide.setNaziv(novoIme);
-                }
-                else {
+                } else {
                     node.setName(novoIme);
                 }
 
@@ -170,7 +168,7 @@ public class GraffTreeCellEditor extends DefaultTreeCellEditor implements Action
                         }
                     }
                 }
-                String noviAutor = textFieldAuthor.getText();//autor moze imati vise projekata
+                String noviAutor = textFieldAuthor.getText(); //autor moze imati vise projekata
                 ((Project) node).setTitle(noviTitl);
                 ((Project) node).setAuthor(noviAutor);
                 DefaultTreeModel model = (DefaultTreeModel) MainFrame.getInstance().getGraffTree().getGraffTreeView().getModel();

@@ -20,11 +20,12 @@ import raf.graffito.dsw.state.AddState;
 import raf.graffito.dsw.view.PresentationView;
 import raf.graffito.dsw.view.ProjectView;
 import raf.graffito.dsw.view.SlideView;
-import raf.graffito.dsw.view.ImagePreviewPanel;
+import raf.graffito.dsw.model.proxy.ImagePreviewPanel;
 
 import javax.swing.*;
 import java.awt.*;
 import java.io.File;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -89,28 +90,24 @@ public class MainFrame extends JFrame implements ISubscriber {
         tabbedPane.addChangeListener(e -> {
             Component comp = tabbedPane.getSelectedComponent();
 
-            // FIX: Reset currPresentation when selecting a SlideView
             if (comp instanceof SlideView sv) {
                 slideView = sv;
                 if (sv.getSlide().getParent() instanceof Project) {
-                    currPresentation = null; // Clear presentation reference
+                    currPresentation = null;
                     updateDpPanel(sv.getSlide());
                 } else if (sv.getSlide().getParent() instanceof Presentation pres) {
-                    // If slide is in Presentation, show presentation info
                     currPresentation = pres;
                     updateDpPanel(pres);
                 }
                 imagePreviewPanel.setSlide(sv.getSlide());
-            }
-            else if (comp instanceof PresentationView pv) {
+            } else if (comp instanceof PresentationView pv) {
                 currPresentation = pv.getPresentation();
-                slideView = pv.getCurrentSlideView(); // Might be null initially
+                slideView = pv.getCurrentSlideView();
                 updateDpPanel(currPresentation);
 
                 if (slideView != null) {
                     imagePreviewPanel.setSlide(slideView.getSlide());
                 } else if (!pv.getPresentation().getChildren().isEmpty()) {
-                    // If presentation has slides but none shown yet, use the first one for preview
                     GraffNode firstChild = pv.getPresentation().getChildren().get(0);
                     if (firstChild instanceof Slide firstSlide) {
                         imagePreviewPanel.setSlide(firstSlide);
@@ -120,7 +117,10 @@ public class MainFrame extends JFrame implements ISubscriber {
         });
 
         dp = new JPanel(new BorderLayout());
+        dp.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         JPanel infoPanel = new JPanel(new GridLayout(3, 1, 5, 5));
+        infoPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+        infoPanel.setBorder(BorderFactory.createTitledBorder("Info"));
         lblTab = new JLabel(" ");
         lblProj = new JLabel(" ");
         lblAuthor = new JLabel(" ");
@@ -128,100 +128,62 @@ public class MainFrame extends JFrame implements ISubscriber {
         infoPanel.add(lblProj);
         infoPanel.add(lblAuthor);
 
-        // ===== IMAGE PREVIEW BOX =====
         imagePreviewPanel = new ImagePreviewPanel();
+        imagePreviewPanel.setBorder(BorderFactory.createTitledBorder("Image Preview"));
 
         JScrollPane imageScroll = new JScrollPane(imagePreviewPanel);
-        imageScroll.setPreferredSize(new Dimension(120, 0));
+        imageScroll.setPreferredSize(new Dimension(100, 150)); // SUŽENO
+        imageScroll.setMinimumSize(new Dimension(100, 150));
         imageScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        imageScroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
 
-        JPanel maliToolBar = new JPanel();
-        maliToolBar.setLayout(new BoxLayout(maliToolBar, BoxLayout.Y_AXIS));
+        JPanel maliToolBar = new JPanel(new BorderLayout());
+        maliToolBar.setBorder(BorderFactory.createTitledBorder("Tools"));
+        JPanel toolGridPanel = new JPanel(new GridLayout(2, 5, 6, 6));
+        toolGridPanel.setMaximumSize(new Dimension(120, 300));
+        toolGridPanel.setPreferredSize(new Dimension(120, 300));
+        toolGridPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        String[] addBtns = {"Add Image", "Add Logo", "Add Text"};
-        for (String name : addBtns) {
-            JButton btn = new JButton(name);
-            btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-            maliToolBar.add(Box.createVerticalStrut(10));
-            maliToolBar.add(btn);
+        Map<String, String> buttonIcons = new HashMap<>();
+        buttonIcons.put("Add Image", "/images/addimage.png");
+        buttonIcons.put("Add Logo", "/images/addlogo.png");
+        buttonIcons.put("Add Text", "/images/addtext.png");
+        buttonIcons.put("Select", "/images/select.png");
+        buttonIcons.put("Resize", "/images/resize.png");
+        buttonIcons.put("Rotate", "/images/rotate.png");
+        buttonIcons.put("Move", "/images/move.png");
+        buttonIcons.put("Zoom", "/images/zoom.png");
+        buttonIcons.put("Delete", "/images/delete.png");
+        buttonIcons.put("Copy", "/images/copy.png");
 
-            btn.addActionListener(e -> {
-                if (slideView == null) return;
+        String[] allButtons = {
+                "Add Image", "Add Logo", "Add Text", "Select", "Resize",
+                "Rotate", "Move", "Zoom", "Delete", "Copy"
+        };
 
-                slideView.getStateManager().setModeByName("add", slideView);
-                AddState addState = (AddState) slideView.getStateManager().getCurrentState();
+        for (String name : allButtons) {
+            JButton btn = createIconButton(name, buttonIcons.get(name));
 
-                switch (name) {
-                    case "Add Image" -> {
-                        addState.setAddMode("image");
-                        JFileChooser fc = new JFileChooser();
-                        if (fc.showOpenDialog(MainFrame.getInstance()) == JFileChooser.APPROVE_OPTION) {
-                            File selectedFile = fc.getSelectedFile();
-                            addState.setSelectedImageFile(selectedFile);
-                            ImageItem tempItem = new ImageItem("Image", null, 0, 0, 150, 120, 0); // slide ćemo dodati kasnije
-                            tempItem.setImage(new ImageIcon(selectedFile.getAbsolutePath()).getImage());
-                            tempItem.setImagePath(selectedFile.getAbsolutePath());
-                            addState.setTempImageItem(tempItem);
+            JPanel wrapper = new JPanel(new GridBagLayout());
+            wrapper.setOpaque(false);
 
-                        } else {
-                            addState.setAddMode(null);
-                            addState.setTempImageItem(null);
-                        }
-                    }
-                    case "Add Logo" -> addState.setAddMode("logo");
-                    case "Add Text" -> addState.setAddMode("text");
-                }
+            Dimension d = new Dimension(48, 48);
+            wrapper.setPreferredSize(d);
+            wrapper.setMinimumSize(d);
+            wrapper.setMaximumSize(d);
 
-                slideView.hideOverlay();
-            });
+            wrapper.add(btn);
+            toolGridPanel.add(wrapper);
         }
 
-        String[] otherBtns = {"Select", "Resize", "Rotate", "Move", "Zoom", "Delete", "Copy"};
-        for (String name : otherBtns) {
-            JButton btn = new JButton(name);
-            btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-            maliToolBar.add(Box.createVerticalStrut(10));
-            maliToolBar.add(btn);
 
-            btn.addActionListener(e -> {
-                if (slideView == null) return;
-                switch (name) {
-                    case "Select" -> {
-                        slideView.getStateManager().setModeByName("select", slideView);
-                        slideView.hideOverlay();
-                    }
-                    case "Resize" -> {
-                        slideView.getStateManager().setModeByName("resize", slideView);
-                        slideView.hideOverlay();
-                    }
-                    case "Rotate" -> {
-                        slideView.getStateManager().setModeByName("rotate", slideView);
-                        slideView.showOverlay();
-                    }
-                    case "Move" -> {
-                        slideView.getStateManager().setModeByName("move", slideView);
-                        slideView.hideOverlay();
-                    }
-                    case "Zoom" -> {
-                        slideView.getStateManager().setModeByName("zoom", slideView);
-                        slideView.hideOverlay();
-                    }
-                    case "Delete" -> {
-                        slideView.getStateManager().setModeByName("delete", slideView);
-                        slideView.hideOverlay();
-                    }
-                    case "Copy" -> {
-                        slideView.getStateManager().setModeByName("copy", slideView);
-                        slideView.hideOverlay();
-                    }
-                }
-            });
-        }
-        maliToolBar.add(Box.createVerticalStrut(10));
+        maliToolBar.add(toolGridPanel, BorderLayout.CENTER);
+        JPanel centerPanel = new JPanel(new BorderLayout(0, 10));
+        centerPanel.add(imageScroll, BorderLayout.NORTH);
+        centerPanel.add(maliToolBar, BorderLayout.CENTER);
 
         dp.add(infoPanel, BorderLayout.NORTH);
-        dp.add(imageScroll, BorderLayout.CENTER);
-        dp.add(maliToolBar, BorderLayout.SOUTH);
+        dp.add(centerPanel, BorderLayout.CENTER);
         dp.setPreferredSize(new Dimension(250, getHeight()));
 
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabbedPane, dp);
@@ -234,6 +196,103 @@ public class MainFrame extends JFrame implements ISubscriber {
         mainSplit.setOneTouchExpandable(true);
 
         getContentPane().add(mainSplit, BorderLayout.CENTER);
+    }
+
+    private JButton createIconButton(String name, String iconPath) {
+        JButton btn = new JButton();
+
+        Dimension d = new Dimension(42, 54);
+        btn.setPreferredSize(d);
+        btn.setMinimumSize(d);
+        btn.setMaximumSize(d);
+
+        if (iconPath != null) {
+            URL iconUrl = getClass().getResource(iconPath);
+            if (iconUrl != null) {
+                ImageIcon icon = new ImageIcon(iconUrl);
+                Image scaled = icon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
+                btn.setIcon(new ImageIcon(scaled));
+            }
+        }
+
+        btn.setBorder(BorderFactory.createLineBorder(new Color(180, 180, 180)));
+        btn.setContentAreaFilled(false);
+        btn.setFocusPainted(false);
+        btn.setFocusable(false);
+
+        btn.setHorizontalAlignment(SwingConstants.CENTER);
+        btn.setVerticalAlignment(SwingConstants.CENTER);
+        btn.setMargin(new Insets(6, 2, 6, 2));
+
+        btn.setToolTipText(name);
+
+        btn.addActionListener(e -> handleToolbarButtonClick(name));
+
+        return btn;
+    }
+
+    private void handleToolbarButtonClick(String name) {
+        if (slideView == null) return;
+        switch (name) {
+            case "Add Image" -> {
+                slideView.getStateManager().setModeByName("add", slideView);
+                AddState addState = (AddState) slideView.getStateManager().getCurrentState();
+                addState.setAddMode("image");
+                JFileChooser fc = new JFileChooser();
+                if (fc.showOpenDialog(MainFrame.getInstance()) == JFileChooser.APPROVE_OPTION) {
+                    File selectedFile = fc.getSelectedFile();
+                    addState.setSelectedImageFile(selectedFile);
+                    ImageItem tempItem = new ImageItem("Image", null, 0, 0, 150, 120, 0);
+                    tempItem.setImage(new ImageIcon(selectedFile.getAbsolutePath()).getImage());
+                    tempItem.setImagePath(selectedFile.getAbsolutePath());
+                    addState.setTempImageItem(tempItem);
+                } else {
+                    addState.setAddMode(null);
+                    addState.setTempImageItem(null);
+                }
+                slideView.hideOverlay();
+            }
+            case "Add Logo" -> {
+                slideView.getStateManager().setModeByName("add", slideView);
+                AddState addState = (AddState) slideView.getStateManager().getCurrentState();
+                addState.setAddMode("logo");
+                slideView.hideOverlay();
+            }
+            case "Add Text" -> {
+                slideView.getStateManager().setModeByName("add", slideView);
+                AddState addState = (AddState) slideView.getStateManager().getCurrentState();
+                addState.setAddMode("text");
+                slideView.hideOverlay();
+            }
+            case "Select" -> {
+                slideView.getStateManager().setModeByName("select", slideView);
+                slideView.hideOverlay();
+            }
+            case "Resize" -> {
+                slideView.getStateManager().setModeByName("resize", slideView);
+                slideView.hideOverlay();
+            }
+            case "Rotate" -> {
+                slideView.getStateManager().setModeByName("rotate", slideView);
+                slideView.showOverlay();
+            }
+            case "Move" -> {
+                slideView.getStateManager().setModeByName("move", slideView);
+                slideView.hideOverlay();
+            }
+            case "Zoom" -> {
+                slideView.getStateManager().setModeByName("zoom", slideView);
+                slideView.hideOverlay();
+            }
+            case "Delete" -> {
+                slideView.getStateManager().setModeByName("delete", slideView);
+                slideView.hideOverlay();
+            }
+            case "Copy" -> {
+                slideView.getStateManager().setModeByName("copy", slideView);
+                slideView.hideOverlay();
+            }
+        }
     }
 
     public ProjectView getOrCreateProjectView(Project project) {
@@ -265,11 +324,9 @@ public class MainFrame extends JFrame implements ISubscriber {
             }
         }
 
-        // kreiraj tab za prezentaciju
         PresentationView pv = new PresentationView(presentation, tabbedPane);
         tabbedPane.addTab(presentation.getNaziv(), pv);
 
-        // boja od projekta
         if (presentation.getParent() instanceof Project proj) {
             Color c = proj.getAWTColor();
             tabbedPane.setBackgroundAt(tabbedPane.getTabCount() - 1, c);
@@ -280,7 +337,7 @@ public class MainFrame extends JFrame implements ISubscriber {
 
         SwingUtilities.invokeLater(() -> {
             updateDpPanel(presentation);
-            repaint(); // Force repaint to show updated labels
+            repaint();
         });
 
         if (pv.getCurrentSlideView() != null) {
@@ -343,7 +400,7 @@ public class MainFrame extends JFrame implements ISubscriber {
 
 
     public void updateDpPanel(Presentation presentation) {
-        if(presentation == null) return;
+        if (presentation == null) return;
         lblTab.setText(" - Presentation: " + presentation.getNaziv());
         if (presentation != null && presentation.getParent() instanceof Project proj) {
             lblProj.setText(" - Project: " + proj.getTitle());
@@ -377,7 +434,6 @@ public class MainFrame extends JFrame implements ISubscriber {
             updateDpPanel(currPresentation);
         }
 
-        // Force UI update
         lblTab.repaint();
         lblProj.repaint();
         lblAuthor.repaint();
@@ -399,7 +455,6 @@ public class MainFrame extends JFrame implements ISubscriber {
     public void refreshProjectTabs(Project proj) {
         tabbedPane.removeAll();
 
-        // project view (canvas / pozadina)
         getOrCreateProjectView(proj);
 
         for (GraffNode child : proj.getChildren()) {
@@ -438,9 +493,7 @@ public class MainFrame extends JFrame implements ISubscriber {
 
         if (selected instanceof SlideView sv) {
             updateDpPanel(sv.getSlide());
-        }
-        else if (selected instanceof PresentationView pv) {
-            // update DP samo ako nije aktivan Slide tab
+        } else if (selected instanceof PresentationView pv) {
             if (slideView == null || tabbedPane.getSelectedComponent() == pv) {
                 updateDpPanel(pv.getPresentation());
             }
@@ -455,7 +508,6 @@ public class MainFrame extends JFrame implements ISubscriber {
         Component selected = tabbedPane.getSelectedComponent();
 
         if (selected == null && slideView != null) {
-            // If slideView exists but no tab is selected, use slideView
             updateDpPanel(slideView.getSlide());
         }
     }
@@ -464,22 +516,18 @@ public class MainFrame extends JFrame implements ISubscriber {
         Component selected = tabbedPane.getSelectedComponent();
 
         if (selected instanceof SlideView sv) {
-            // Only show slide info if it's a direct Slide tab (not inside PresentationView)
             if (sv.getSlide().getParent() instanceof Project) {
                 updateDpPanel(sv.getSlide());
             } else {
-                // If slide is inside Presentation, show presentation info instead
                 Presentation pres = (Presentation) sv.getSlide().getParent();
                 updateDpPanel(pres);
             }
             slideView = sv;
         } else if (selected instanceof PresentationView pv) {
-            // Always show presentation info for PresentationView tabs
             updateDpPanel(pv.getPresentation());
             currPresentation = pv.getPresentation();
             slideView = pv.getCurrentSlideView();
         } else if (slideView != null) {
-            // Fallback logic
             if (slideView.getSlide().getParent() instanceof Project) {
                 updateDpPanel(slideView.getSlide());
             } else if (slideView.getSlide().getParent() instanceof Presentation pres) {
@@ -489,11 +537,8 @@ public class MainFrame extends JFrame implements ISubscriber {
             updateDpPanel(currPresentation);
         }
     }
-    // ----------------------------
-// VRATI OSNOVNU VELIČINU PROZORA
-// ----------------------------
+
     public Dimension getBaseWindowSize() {
-        // možeš koristiti inicijalnu veličinu koju si postavila u initialize()
         Toolkit kit = Toolkit.getDefaultToolkit();
         Dimension screenSize = kit.getScreenSize();
         int width = screenSize.width * 4 / 5;
@@ -501,9 +546,6 @@ public class MainFrame extends JFrame implements ISubscriber {
         return new Dimension(width, height);
     }
 
-    // ----------------------------
-// SKALIRANJE SVIH SLIDEOVA U TRENUTNOM PROJEKTU
-// ----------------------------
     public void scaleSlides(double factor) {
         if (currProject == null) return;
 
@@ -520,7 +562,6 @@ public class MainFrame extends JFrame implements ISubscriber {
                             sv.revalidate();
                             sv.repaint();
 
-                            // možeš dodati i skaliranje elemenata na slajdu
                             for (ElementItem el : sl.getElements()) {
                                 int newElW = (int) (el.getInitialWidth() * factor);
                                 int newElH = (int) (el.getInitialHeight() * factor);
@@ -541,7 +582,6 @@ public class MainFrame extends JFrame implements ISubscriber {
         }
     }
 
-    // POMOĆNA METODA: pronalazi SlideView za dati Slide
     private SlideView findSlideView(Slide slide) {
         for (int i = 0; i < tabbedPane.getTabCount(); i++) {
             Component comp = tabbedPane.getComponentAt(i);

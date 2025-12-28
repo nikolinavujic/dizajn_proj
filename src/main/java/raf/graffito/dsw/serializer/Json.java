@@ -12,7 +12,6 @@ import raf.graffito.dsw.prototype.ImageItem;
 import java.io.File;
 
 public class Json {
-
     private final ObjectMapper mapper;
 
     public Json() {
@@ -39,7 +38,6 @@ public class Json {
         try {
             Project project = mapper.readValue(file, Project.class);
 
-            // 🔥 OVO DODAŠ
             reloadImagesForProject(project);
 
             setupParentReferences(project);
@@ -51,6 +49,7 @@ public class Json {
             return null;
         }
     }
+
     private void reloadImagesForProject(Project project) {
         if (project == null || project.getChildren() == null) return;
 
@@ -78,10 +77,9 @@ public class Json {
 
         for (ElementItem el : slide.getElements()) {
             if (el instanceof ImageItem img) {
-                // 🔥 BITNO: Učitaj sliku ponovo iz putanje
                 if (img.getImagePath() != null && !img.getImagePath().isEmpty()) {
                     try {
-                        img.loadImage(); // Ova metoda treba da postoji u ImageItem
+                        img.loadImage();
                     } catch (Exception e) {
                         System.err.println("Greška pri učitavanju slike: " + img.getImagePath());
                         e.printStackTrace();
@@ -90,6 +88,7 @@ public class Json {
             }
         }
     }
+
     private void setupParentReferences(Project project) {
         if (project == null || project.getChildren() == null) return;
 
@@ -119,8 +118,8 @@ public class Json {
         if (slide.getElements() == null) return;
 
         for (ElementItem el : slide.getElements()) {
-            el.setSlide(slide); // BITNO: Postavi referencu na slide
-            el.setParent(slide); // Postavi parent (GraffNode)
+            el.setSlide(slide);
+            el.setParent(slide);
         }
     }
 }

@@ -11,7 +11,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
 public class RedoAction extends AbstractGraffAction {
-
     private static final String ICON_PATH = "/images/redo-arrow-icon.png";
     private static final String ACTION_NAME = "Redo";
 
@@ -31,3 +30,4 @@ public class RedoAction extends AbstractGraffAction {
         MainFrame.getInstance().getCommandManager().redo();
     }
 }
+
