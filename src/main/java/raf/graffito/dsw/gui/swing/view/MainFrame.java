@@ -176,7 +176,7 @@ public class MainFrame extends JFrame implements ISubscriber {
             });
         }
 
-        String[] otherBtns = {"Select", "Resize", "Rotate", "Move", "Zoom", "Delete"};
+        String[] otherBtns = {"Select", "Resize", "Rotate", "Move", "Zoom", "Delete", "Copy"};
         for (String name : otherBtns) {
             JButton btn = new JButton(name);
             btn.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -208,6 +208,10 @@ public class MainFrame extends JFrame implements ISubscriber {
                     }
                     case "Delete" -> {
                         slideView.getStateManager().setModeByName("delete", slideView);
+                        slideView.hideOverlay();
+                    }
+                    case "Copy" -> {
+                        slideView.getStateManager().setModeByName("copy", slideView);
                         slideView.hideOverlay();
                     }
                 }
