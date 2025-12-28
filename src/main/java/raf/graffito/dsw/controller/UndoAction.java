@@ -11,7 +11,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
 public class UndoAction extends AbstractGraffAction {
-    private static final String ICON_PATH = "/images/undo-arrow-icon.png";
+    private static final String ICON_PATH = "/images/undo.png";
     private static final String ACTION_NAME = "Undo";
 
     public UndoAction() {

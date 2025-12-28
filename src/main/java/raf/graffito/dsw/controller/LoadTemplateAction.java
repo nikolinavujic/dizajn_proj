@@ -32,10 +32,7 @@ public class LoadTemplateAction extends AbstractGraffAction {
         GraffTreeItem selected = MainFrame.getInstance().getGraffTree().getSelectedNode();
 
         if (selected == null || !(selected.getGraffNode() instanceof Project targetProject)) {
-            ApplicationFramework.getInstance()
-                    .getMessageGenerator()
-                    .generisiPoruku("Morate selektovati projekat.",
-                            TipPoruke.GRESKA);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Morate selektovati projekat.", TipPoruke.GRESKA);
             return;
         }
 

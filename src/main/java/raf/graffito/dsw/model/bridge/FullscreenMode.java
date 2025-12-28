@@ -9,6 +9,6 @@ public class FullscreenMode extends WindowMode {
 
     @Override
     public void apply() {
-        scaler.scale(MainFrame.getInstance(), 1.5);
+        scaler.scale(MainFrame.getInstance(), -1);
     }
 }
