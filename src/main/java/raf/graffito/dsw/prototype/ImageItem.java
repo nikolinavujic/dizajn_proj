@@ -8,6 +8,7 @@ import raf.graffito.dsw.model.structures.Slide;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
 import java.io.File;
 
 @Getter
@@ -63,7 +64,30 @@ public class ImageItem extends ElementItem implements Prototype {
 
     @Override
     public Prototype clone() {
-        return new ImageItem(this.getType(), this.getSlide(), this.getX() + 4, this.getY() + 4, this.getWidth(), this.getHeight(), this.getRotation());
+        ImageItem clone = new ImageItem(this.getType(), this.getSlide(),
+                this.getX() + 15, this.getY() + 15,
+                this.getWidth(), this.getHeight(),
+                this.getRotation());
+
+        // Kopirajte imagePath
+        clone.setImagePath(this.getImagePath());
+
+        // Ako postoji slika, kopirajte je
+        if (this.getImagePath() != null && !this.getImagePath().isEmpty()) {
+            clone.loadImage();
+        } else if (this.image != null) {
+            // Fallback: kopirajte sliku direktno
+            BufferedImage bufferedImage = new BufferedImage(
+                    this.image.getWidth(null),
+                    this.image.getHeight(null),
+                    BufferedImage.TYPE_INT_ARGB
+            );
+            Graphics2D g2 = bufferedImage.createGraphics();
+            g2.drawImage(this.image, 0, 0, null);
+            g2.dispose();
+            clone.setImage(bufferedImage);
+        }
+        return clone;
     }
 
     public void setImagePath(String path) {

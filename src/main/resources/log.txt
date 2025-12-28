@@ -196,3 +196,17 @@
 [OBAVESTENJE][24.12.2025. 20:04]Projekat uspešno učitan.
 [OBAVESTENJE][24.12.2025. 20:04]Projekat uspešno učitan.
 [GRESKA][25.12.2025. 16:57]Nema dovoljno slobodnog prostora na slajdu (min 20%).
+[GRESKA][27.12.2025. 21:41]NODE_CANNOT_BE_DRAGGED
+[OBAVESTENJE][27.12.2025. 21:42]Šablon uspešno sačuvan.
+[GRESKA][27.12.2025. 21:42]NODE_NOT_SELECTED
+[OBAVESTENJE][27.12.2025. 21:42]Šablon uspešno učitan.
+[GRESKA][27.12.2025. 21:45]Morate selektovati projekat.
+[OBAVESTENJE][27.12.2025. 21:45]Šablon uspešno sačuvan.
+[GRESKA][27.12.2025. 21:45]NODE_NOT_SELECTED
+[OBAVESTENJE][27.12.2025. 21:46]Šablon uspešno učitan.
+[OBAVESTENJE][28.12.2025. 01:07]Elementi uspešno kopirani.
+[GRESKA][28.12.2025. 01:07]Nijedan element nije selektovan za kopiranje.
+[OBAVESTENJE][28.12.2025. 01:07]Elementi uspešno kopirani.
+[OBAVESTENJE][28.12.2025. 01:07]Elementi uspešno kopirani.
+[OBAVESTENJE][28.12.2025. 02:44]Elementi uspešno kopirani.
+[OBAVESTENJE][28.12.2025. 02:44]Elementi uspešno kopirani.

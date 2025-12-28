@@ -16,6 +16,7 @@ public class StateManager {
     private MoveState moveState;
     private ZoomState zoomState;
     private DeleteState deleteState;
+    private CopyState copyState;
 
     private String addMode = "image";
 
@@ -31,6 +32,7 @@ public class StateManager {
         moveState = new MoveState();
         zoomState = new ZoomState();
         deleteState = new DeleteState();
+        copyState = new CopyState();
         currentState = addState;
     }
 
@@ -49,6 +51,7 @@ public class StateManager {
             case "move" -> setCurrentState(moveState, sv);
             case "zoom" -> setCurrentState(zoomState, sv);
             case "delete" -> setCurrentState(deleteState, sv);
+            case "copy" -> setCurrentState(copyState, sv);
             default -> setCurrentState(selectState, sv);
         }
     }
