@@ -20,8 +20,7 @@ public class CopyState implements State {
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
         if (sv.getSlide().getSelectedElements().isEmpty()) {
-            ApplicationFramework.getInstance().getMessageGenerator()
-                    .generisiPoruku("Nijedan element nije selektovan za kopiranje.", TipPoruke.GRESKA);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Nijedan element nije selektovan za kopiranje.", TipPoruke.GRESKA);
             return;
         }
 
@@ -34,7 +33,6 @@ public class CopyState implements State {
                 ElementItem clone;
 
                 if (original instanceof ImageItem imgOriginal) {
-                    // Posebno rukovanje za ImageItem
                     ImageItem imgClone = new ImageItem(
                             imgOriginal.getType(),
                             slide,
@@ -45,10 +43,8 @@ public class CopyState implements State {
                             imgOriginal.getRotation()
                     );
 
-                    // Kopiraj imagePath
                     imgClone.setImagePath(imgOriginal.getImagePath());
 
-                    // Učitaj sliku ponovo iz path-a
                     if (imgOriginal.getImagePath() != null) {
                         imgClone.loadImage();
                     }
@@ -56,7 +52,6 @@ public class CopyState implements State {
                     clone = imgClone;
 
                 } else if (original instanceof TextItem textOriginal) {
-                    // Posebno rukovanje za TextItem
                     TextItem textClone = new TextItem(
                             textOriginal.getType(),
                             slide,
@@ -70,7 +65,6 @@ public class CopyState implements State {
                     clone = textClone;
 
                 } else {
-                    // Za ostale tipove koristite standardni clone
                     clone = (ElementItem) original.clone();
                     clone.setX(original.getX() + 20);
                     clone.setY(original.getY() + 20);
@@ -78,30 +72,21 @@ public class CopyState implements State {
 
                 clone.setSlide(slide);
 
-                // Proveri da li ima dovoljno prostora
                 if (!slide.getSpaceContext().checkSpace(slide, clone)) {
-                    ApplicationFramework.getInstance().getMessageGenerator()
-                            .generisiPoruku("Nema dovoljno prostora za kopiranje elementa: " + original.getType(),
-                                    TipPoruke.GRESKA);
+                    ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Nema dovoljno prostora za kopiranje elementa: " + original.getType(), TipPoruke.GRESKA);
                     continue;
                 }
 
-                // Dodaj kopiju
-                MainFrame.getInstance()
-                        .getCommandManager()
-                        .executeCommand(new AddElementCommand(slide, clone));
+                MainFrame.getInstance().getCommandManager().executeCommand(new AddElementCommand(slide, clone));
 
                 copiedItems.add(clone);
 
             } catch (Exception ex) {
                 ex.printStackTrace();
-                ApplicationFramework.getInstance().getMessageGenerator()
-                        .generisiPoruku("Greška pri kopiranju elementa: " + ex.getMessage(),
-                                TipPoruke.GRESKA);
+                ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Greška pri kopiranju elementa: " + ex.getMessage(), TipPoruke.GRESKA);
             }
         }
 
-        // Selektuj nove kopije
         if (!copiedItems.isEmpty()) {
             sv.clearSelection();
             for (ElementItem copied : copiedItems) {
@@ -113,28 +98,23 @@ public class CopyState implements State {
         sv.repaint();
 
         if (!copiedItems.isEmpty()) {
-            ApplicationFramework.getInstance().getMessageGenerator()
-                    .generisiPoruku("Elementi uspešno kopirani.", TipPoruke.OBAVESTENJE);
+            ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Elementi uspešno kopirani.", TipPoruke.OBAVESTENJE);
         }
     }
 
     @Override
     public void mouseHoldClick(MouseEvent e, SlideView sv) {
-        // Nije potrebno za copy
     }
 
     @Override
     public void mouseDragged(MouseEvent e, SlideView sv) {
-        // Nije potrebno za copy
     }
 
     @Override
     public void mouseReleased(MouseEvent e, SlideView sv) {
-        // Nije potrebno za copy
     }
 
     @Override
     public void mouseWheelMoved(MouseWheelEvent e, SlideView sv) {
-        // Nije potrebno za copy
     }
 }

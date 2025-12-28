@@ -22,7 +22,7 @@ public class LogoItem extends ElementItem implements Prototype {
             g2.rotate(Math.toRadians(getRotation()), centerX, centerY);
         }
 
-        // simple abstract logo: triangle + circle
+        // abstract logo: triangle + circle
         int cx = getX() + getWidth() / 2;
         int cy = getY() + getHeight() / 2;
         Path2D triangle = new Path2D.Double();
@@ -49,5 +49,4 @@ public class LogoItem extends ElementItem implements Prototype {
     public Prototype clone() {
         return new LogoItem(this.getType(), this.getSlide(), this.getX() + 4, this.getY() + 4, this.getWidth(), this.getHeight(), this.getRotation());
     }
-
 }

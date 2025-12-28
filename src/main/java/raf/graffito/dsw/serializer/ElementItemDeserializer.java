@@ -27,9 +27,6 @@ public class ElementItemDeserializer extends StdDeserializer<ElementItem> {
             throw new IOException("Slide parent nije postavljen za ElementItem");
         }
 
-        // -------------------------
-        // ZAJEDNIČKA POLJA
-        // -------------------------
         String type = node.get("type").asText();
 
         int x = node.get("x").asInt();
@@ -38,9 +35,6 @@ public class ElementItemDeserializer extends StdDeserializer<ElementItem> {
         int height = node.get("height").asInt();
         double rotation = node.has("rotation") ? node.get("rotation").asDouble() : 0.0;
 
-        // -------------------------
-        // KONKRETNI TIP
-        // -------------------------
         ElementItem element;
 
         switch (type.toLowerCase()) {
@@ -53,24 +47,18 @@ public class ElementItemDeserializer extends StdDeserializer<ElementItem> {
 
                 if (node.has("imagePath")) {
                     img.setImagePath(node.get("imagePath").asText());
-                    img.loadImage(); // 🔥 učitaj image iz imagePath
+                    img.loadImage();
                 }
 
                 element = img;
             }
 
             case "logo" -> {
-                element = new LogoItem(
-                        type, slide,
-                        x, y, width, height, rotation
-                );
+                element = new LogoItem(type, slide, x, y, width, height, rotation);
             }
 
             case "text" -> {
-                TextItem textItem = new TextItem(
-                        type, slide,
-                        x, y, width, height, rotation
-                );
+                TextItem textItem = new TextItem(type, slide, x, y, width, height, rotation);
 
                 if (node.has("text")) {
                     textItem.setText(node.get("text").asText());

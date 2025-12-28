@@ -4,7 +4,6 @@ import raf.graffito.dsw.model.structures.Slide;
 import raf.graffito.dsw.prototype.ElementItem;
 
 public class AddElementCommand implements Command {
-
     private final Slide slide;
     private final ElementItem element;
 

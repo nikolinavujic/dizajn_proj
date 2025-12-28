@@ -27,8 +27,7 @@ public class ElementItemSerializer extends StdSerializer<ElementItem> {
         gen.writeNumberField("rotation", el.getRotation());
         if (el instanceof TextItem textItem) {
             gen.writeStringField("text", textItem.getText());
-        }else if (el instanceof ImageItem imgItem) {
-            // 🔥 dodaj imagePath
+        } else if (el instanceof ImageItem imgItem) {
             gen.writeStringField("imagePath", imgItem.getImagePath());
         }
         gen.writeEndObject();

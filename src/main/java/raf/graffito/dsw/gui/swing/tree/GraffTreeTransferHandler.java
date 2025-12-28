@@ -13,7 +13,6 @@ import java.awt.datatransfer.*;
 import java.io.IOException;
 
 public class GraffTreeTransferHandler extends TransferHandler {
-
     //Lokalni DataFlavor koji ne koristi serializaciju
     private static final DataFlavor LOCAL_TREE_PATH_FLAVOR;
 

@@ -18,12 +18,13 @@ import java.awt.event.ActionEvent;
 import java.io.File;
 
 public class LoadTemplateAction extends AbstractGraffAction {
-
     private static final String TEMPLATE_DIR = "src/main/resources/templates";
+    private static final String ICON_PATH = "/images/loadtemplate.png";
 
     public LoadTemplateAction() {
         putValue(NAME, "Load Template");
         putValue(SHORT_DESCRIPTION, "Load template into selected project");
+        putValue(SMALL_ICON, loadIcon(ICON_PATH));
     }
 
     @Override
@@ -52,19 +53,14 @@ public class LoadTemplateAction extends AbstractGraffAction {
             Project template = json.loadProject(file);
 
             if (template == null) {
-                ApplicationFramework.getInstance()
-                        .getMessageGenerator()
-                        .generisiPoruku("Neispravan šablon.", TipPoruke.GRESKA);
+                ApplicationFramework.getInstance().getMessageGenerator().generisiPoruku("Neispravan šablon.", TipPoruke.GRESKA);
                 return;
             }
 
-            // 1. Obriši sve postojeće tabove
             MainFrame.getInstance().removeProjectView(targetProject);
 
-            // 2. Obriši sav postojeći sadržaj
             targetProject.getChildren().clear();
 
-            // 3. Pronađi i obriši projekat iz drveta
             GraffTreeImpl tree = (GraffTreeImpl) MainFrame.getInstance().getGraffTree();
             GraffTreeItem projectItem = tree.getSelectedNode();
 
@@ -72,20 +68,16 @@ public class LoadTemplateAction extends AbstractGraffAction {
                 projectItem.removeAllChildren();
             }
 
-            // 4. KOPIRAJ SADRŽAJ ŠABLONA (sa kloniranjem)
             for (GraffNode child : template.getChildren()) {
                 if (child instanceof Presentation presTemplate) {
-                    // Kloniraj celu prezentaciju
                     Presentation newPres = new Presentation(targetProject, presTemplate.getNaziv());
                     targetProject.addChild(newPres);
 
-                    // Kloniraj slide-ove
                     for (GraffNode slideNode : presTemplate.getChildren()) {
                         if (slideNode instanceof Slide slideTemplate) {
                             Slide newSlide = new Slide(newPres, slideTemplate.getNaziv());
                             newPres.addChild(newSlide);
 
-                            // Kloniraj elemente
                             for (ElementItem el : slideTemplate.getElements()) {
                                 ElementItem cloned = (ElementItem) el.clone();
                                 cloned.setSlide(newSlide);
@@ -93,7 +85,7 @@ public class LoadTemplateAction extends AbstractGraffAction {
 
                                 if (cloned instanceof ImageItem imgItem) {
                                     if (imgItem.getImagePath() != null) {
-                                        imgItem.loadImage(); // Učitaj sliku
+                                        imgItem.loadImage();
                                     }
                                 }
 
@@ -105,11 +97,9 @@ public class LoadTemplateAction extends AbstractGraffAction {
                     }
 
                 } else if (child instanceof Slide slideTemplate) {
-                    // Direktni slide u projektu
                     Slide newSlide = new Slide(targetProject, slideTemplate.getNaziv());
                     targetProject.addChild(newSlide);
 
-                    // Kloniraj elemente
                     for (ElementItem el : slideTemplate.getElements()) {
                         ElementItem cloned = (ElementItem) el.clone();
                         cloned.setSlide(newSlide);
@@ -117,11 +107,10 @@ public class LoadTemplateAction extends AbstractGraffAction {
 
                         if (cloned instanceof ImageItem imgItem) {
                             if (el instanceof ImageItem originalImg) {
-                                // Kopiraj imagePath sa originala
                                 imgItem.setImagePath(originalImg.getImagePath());
                             }
                             if (imgItem.getImagePath() != null) {
-                                imgItem.loadImage(); // Učitaj sliku
+                                imgItem.loadImage();
                             }
                         }
 
@@ -132,13 +121,10 @@ public class LoadTemplateAction extends AbstractGraffAction {
                 }
             }
 
-            // 5. OSVEŽI DRVO
             tree.expandAndRefresh();
 
-            // Dodaj projekat u drvo ponovo
             tree.addLoadedProject(targetProject);
 
-            // 6. OSVEŽI GUI
             MainFrame.getInstance().setCurrProject(targetProject);
             MainFrame.getInstance().refreshProjectTabs(targetProject);
 

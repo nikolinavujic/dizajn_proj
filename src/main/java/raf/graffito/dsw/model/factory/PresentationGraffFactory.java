@@ -5,6 +5,7 @@ import raf.graffito.dsw.model.structures.Presentation;
 import raf.graffito.dsw.model.structures.Project;
 
 public class PresentationGraffFactory extends GraffNodeFactory {
+
     @Override
     public GraffNode createNode(GraffNode parent) {
         if (parent instanceof Project pr) {

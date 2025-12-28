@@ -25,7 +25,6 @@ import java.util.Set;
 @Getter
 @Setter
 public class SlideView extends JPanel implements ISubscriber {
-
     private double zoom = 1.0;
     private final Slide slide;
 
@@ -211,13 +210,34 @@ public class SlideView extends JPanel implements ISubscriber {
 
     public void setSpaceCheckStrategy(String strategyType) {
         switch (strategyType.toLowerCase()) {
-            case "pixelmatrix" ->
-                    slide.getSpaceContext().setStrategy(new PixelMatrixSpaceCheckStrategy());
-            case "areasum" ->
-                    slide.getSpaceContext().setStrategy(new AreaSumSpaceCheckStrategy());
-            default ->
-                    slide.getSpaceContext().setStrategy(new AreaSumSpaceCheckStrategy());
+            case "pixelmatrix" -> slide.getSpaceContext().setStrategy(new PixelMatrixSpaceCheckStrategy());
+            case "areasum" -> slide.getSpaceContext().setStrategy(new AreaSumSpaceCheckStrategy());
+            default -> slide.getSpaceContext().setStrategy(new AreaSumSpaceCheckStrategy());
         }
+    }
+
+    private void drawHandles(Graphics2D g2, ElementItem el) {
+        if (!(stateManager.getCurrentState() instanceof ResizeState)) return;
+
+        ResizeState resizeState = (ResizeState) stateManager.getCurrentState();
+        Rectangle[] handles = resizeState.getHandleRectsFor(el); // lokalni handle-i
+
+        g2.setColor(Color.BLUE);
+        g2.setStroke(new BasicStroke(2));
+
+        AffineTransform originalTransform = g2.getTransform();
+
+        double cx = el.getX() + el.getWidth() / 2.0;
+        double cy = el.getY() + el.getHeight() / 2.0;
+
+        g2.rotate(Math.toRadians(el.getRotation()), cx, cy);
+
+        for (Rectangle handle : handles) {
+            g2.fill(handle);
+            g2.draw(handle);
+        }
+
+        g2.setTransform(originalTransform);
     }
 
     @Override
@@ -225,15 +245,13 @@ public class SlideView extends JPanel implements ISubscriber {
         if (tree != null) {
             List<ElementItem> current = slide.getElements();
 
-            // ➤ 1. Dodavanje novih elemenata – ali samo ako ih NEMA u syncedElements
             for (ElementItem el : current) {
                 if (!syncedElements.contains(el)) {
-                    syncedElements.add(el);             // prvo evidentiraj
-                    tree.addElementNode(slide, el);     // onda i dodaj u drvo
+                    syncedElements.add(el);
+                    tree.addElementNode(slide, el);
                 }
             }
 
-            // ➤ 2. Uklanjanje izbrisanih elemenata
             Set<ElementItem> toRemove = new HashSet<>();
             for (ElementItem known : syncedElements) {
                 if (!current.contains(known)) {
@@ -252,37 +270,33 @@ public class SlideView extends JPanel implements ISubscriber {
 
         MainFrame mf = MainFrame.getInstance();
 
-        // ako je OVAJ SlideView trenutno aktivan tab
         if (mf.getTabbedPane().getSelectedComponent() == this) {
-            // 1. update title taba
             int idx = mf.getTabbedPane().indexOfComponent(this);
             if (idx != -1) {
                 mf.getTabbedPane().setTitleAt(idx, slide.getNaziv());
             }
 
-            // 2. update DP panela (slide varijanta)
             if (slide.getParent() instanceof Project) {
                 mf.updateDpPanel(slide);
             } else if (slide.getParent() instanceof Presentation pres) {
-                // If slide is in Presentation, update to show presentation info
                 mf.updateDpPanel(pres);
             }
         }
     }
 
-
-
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-
         Graphics2D g2 = (Graphics2D) g;
+
+        g2.setColor(getBackground());
+        g2.fillRect(0, 0, getWidth(), getHeight());
 
         AffineTransform old = g2.getTransform();
         g2.scale(zoom, zoom);
 
         g2.setColor(Color.BLACK);
-        g2.setStroke(new BasicStroke(1.0f / (float)zoom)); // debljina linije skalirana sa zoom-om
+        g2.setStroke(new BasicStroke(1.0f / (float) zoom));
         g2.drawRect(0, 0, slide.getWidth(), slide.getHeight());
 
         for (ElementItem el : slide.getElements()) {
@@ -296,10 +310,8 @@ public class SlideView extends JPanel implements ISubscriber {
                 double cx = el.getX() + el.getWidth() / 2.0;
                 double cy = el.getY() + el.getHeight() / 2.0;
 
-                // Rotiraj g2 tako da handle-i idu uz rotaciju elementa
                 gRot.rotate(Math.toRadians(el.getRotation()), cx, cy);
 
-                // Dobij handle-e pre rotacije (u lokalnom koordinatnom sistemu elementa)
                 Rectangle[] handles = rs.getHandleRectsFor(el);
 
                 gRot.setColor(Color.ORANGE);
@@ -311,18 +323,24 @@ public class SlideView extends JPanel implements ISubscriber {
             }
         }
 
-
         if (stateManager.getCurrentState() instanceof SelectState s) {
             Rectangle r = s.getSelectionRect();
             if (r != null) {
                 Graphics2D g3 = (Graphics2D) g.create();
-                g3.setColor(new Color(0, 0, 255, 50)); // poluprovidni plavi
+                g3.setColor(new Color(0, 0, 255, 50));
                 g3.fillRect(r.x, r.y, r.width, r.height);
-                g3.setColor(Color.BLUE);
+                g3.setColor(Color.YELLOW);
                 g3.drawRect(r.x, r.y, r.width, r.height);
                 g3.dispose();
             }
         }
+
+        if (stateManager.getCurrentState() instanceof ResizeState) {
+            for (ElementItem el : slide.getSelectedElements()) {
+                drawHandles(g2, el);
+            }
+        }
+
         g2.setTransform(old);
     }
 }

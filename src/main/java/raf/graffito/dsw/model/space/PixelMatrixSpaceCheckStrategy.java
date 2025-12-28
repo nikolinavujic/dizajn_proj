@@ -13,21 +13,17 @@ public class PixelMatrixSpaceCheckStrategy implements SpaceCheckStrategy {
 
         boolean[][] matrix = new boolean[slideWidth][slideHeight];
 
-        // 1️⃣ Obeleži zauzete piksele postojećih elemenata
         for (ElementItem el : slide.getElements()) {
             markOccupied(matrix, el);
         }
 
-        // 2️⃣ Obeleži piksele koje bi zauzeo novi element
         markOccupied(matrix, newElement);
 
-        // 3️⃣ Prebroj zauzete piksele
         int occupiedPixels = countOccupied(matrix);
         int freePixels = totalPixels - occupiedPixels;
 
         double freeRatio = (double) freePixels / totalPixels;
 
-        // mora ostati >= 20% slobodnog prostora
         return freeRatio >= 0.20;
     }
 

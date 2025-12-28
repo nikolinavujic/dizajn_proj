@@ -24,7 +24,6 @@ public class MyMenuBar extends JMenuBar {
         JMenuItem menuItemAboutUs = new JMenuItem(actionManager.getAboutUs());
         add(menuItemAboutUs);
 
-        // Space Strategy menu
         JMenu strategyMenu = new JMenu("Space Strategy");
         strategyMenu.setMnemonic(KeyEvent.VK_S);
 
@@ -49,13 +48,10 @@ public class MyMenuBar extends JMenuBar {
         strategyMenu.add(strategy2);
         add(strategyMenu);
 
-        // --------- Radio buttons za WindowMode ---------
         WindowModeMediator mediator = new WindowModeMediator();
 
-        // scaling implementor
         ScalingImplementor scaler = new DefaultScalingImplementor();
 
-        // bridge modeovi
         WindowMode normal = new NormalMode(scaler);
         WindowMode fullscreen = new FullscreenMode(scaler);
         WindowMode small = new SmallMode(scaler);
@@ -67,7 +63,6 @@ public class MyMenuBar extends JMenuBar {
         rbNormal.setSelected(true);
         mediator.setMode(normal);
 
-        // grupisanje
         ButtonGroup group = new ButtonGroup();
         group.add(rbNormal);
         group.add(rbFullscreen);
@@ -77,7 +72,6 @@ public class MyMenuBar extends JMenuBar {
         add(rbFullscreen);
         add(rbSmall);
 
-        // akcije
         rbNormal.addActionListener(e -> mediator.setMode(normal));
         rbFullscreen.addActionListener(e -> mediator.setMode(fullscreen));
         rbSmall.addActionListener(e -> mediator.setMode(small));

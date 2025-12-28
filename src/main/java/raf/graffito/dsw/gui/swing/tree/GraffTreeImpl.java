@@ -28,47 +28,35 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class GraffTreeImpl implements GraffTree {
-
     private DefaultTreeModel treeModel;
     private GraffTreeView graffTreeView;
 
     private final Map<ElementItem, GraffTreeItem> elementToTreeItem = new HashMap<>();
+
     public GraffTreeImpl() {
-        Workspace workspace = ApplicationFramework.getInstance()
-                .getGraffRepository()
-                .getWorkspace();
+        Workspace workspace = ApplicationFramework.getInstance().getGraffRepository().getWorkspace();
 
         GraffTreeItem root = new GraffTreeItem(workspace);
         this.treeModel = new DefaultTreeModel(root);
     }
 
-    // ------------------------------------------------------------------------
-    // Create Child
-    // ------------------------------------------------------------------------
     public GraffNode createChild(GraffNode parent, String tip) {
         if (tip.equalsIgnoreCase("Project")) {
-            return ApplicationFramework.getInstance().getGraffRepository()
-                    .getProjectGraffFactory().createNode(parent);
+            return ApplicationFramework.getInstance().getGraffRepository().getProjectGraffFactory().createNode(parent);
         } else if (tip.equalsIgnoreCase("Presentation")) {
-            return ApplicationFramework.getInstance().getGraffRepository()
-                    .getPresentationGraffFactory().createNode(parent);
+            return ApplicationFramework.getInstance().getGraffRepository().getPresentationGraffFactory().createNode(parent);
         } else if (tip.equalsIgnoreCase("Slide")) {
-            return ApplicationFramework.getInstance().getGraffRepository()
-                    .getSlideGraffFactory().createNode(parent);
+            return ApplicationFramework.getInstance().getGraffRepository().getSlideGraffFactory().createNode(parent);
         }
         return null;
     }
 
-    // ------------------------------------------------------------------------
-    // Refresh
-    // ------------------------------------------------------------------------
     public void expandAndRefresh() {
         if (graffTreeView == null) return;
 
         TreePath selectedPath = graffTreeView.getSelectionPath();
 
-        DefaultTreeModel model =
-                (DefaultTreeModel) graffTreeView.getModel();
+        DefaultTreeModel model = (DefaultTreeModel) graffTreeView.getModel();
 
         model.reload();
 
@@ -85,9 +73,6 @@ public class GraffTreeImpl implements GraffTree {
         return graffTreeView;
     }
 
-    // ------------------------------------------------------------------------
-    // Generate Tree
-    // ------------------------------------------------------------------------
     @Override
     public GraffTreeView generateTree(Workspace workspace) {
 
@@ -96,16 +81,13 @@ public class GraffTreeImpl implements GraffTree {
 
         graffTreeView = new GraffTreeView(treeModel);
         graffTreeView.setEditable(true);
-        graffTreeView.setCellEditor(
-                new GraffTreeCellEditor(graffTreeView, new DefaultTreeCellRenderer())
-        );
+        graffTreeView.setCellEditor(new GraffTreeCellEditor(graffTreeView, new DefaultTreeCellRenderer()));
 
         graffTreeView.setDragEnabled(true);
         graffTreeView.setDropMode(DropMode.INSERT);
         graffTreeView.setTransferHandler(new GraffTreeTransferHandler());
         graffTreeView.setToggleClickCount(0);
 
-        // DOUBLE CLICK HANDLER
         graffTreeView.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -118,15 +100,11 @@ public class GraffTreeImpl implements GraffTree {
                     GraffNode gn = item.getGraffNode();
                     MainFrame frame = MainFrame.getInstance();
 
-                    // ---------------------------
-                    // Double click on Project
-                    // ---------------------------
                     if (gn instanceof Project proj) {
                         if (frame.getCurrProject() != proj) {
                             frame.setCurrProject(proj);
                             frame.refreshProjectTabs(proj);
 
-                            // opcionalno: prikaži prvi slajd
                             for (GraffNode child : proj.getChildren()) {
                                 if (child instanceof Slide sl) {
                                     frame.showSlide(sl);
@@ -135,8 +113,7 @@ public class GraffTreeImpl implements GraffTree {
                                 }
                             }
                         }
-                    }
-                    else if (gn instanceof Slide sl) {
+                    } else if (gn instanceof Slide sl) {
 
                         GraffNode parent = sl.getParent();
                         Project proj;
@@ -162,9 +139,6 @@ public class GraffTreeImpl implements GraffTree {
         return graffTreeView;
     }
 
-    // ------------------------------------------------------------------------
-    // Add Element Node
-    // ------------------------------------------------------------------------
     public void addElementNode(Slide slide, ElementItem element) {
         if (slide == null || element == null || graffTreeView == null) return;
 
@@ -172,14 +146,11 @@ public class GraffTreeImpl implements GraffTree {
             DefaultTreeModel model = (DefaultTreeModel) graffTreeView.getModel();
             GraffTreeItem root = (GraffTreeItem) model.getRoot();
 
-            // Pronađi ili kreiraj Slide node
             GraffTreeItem slideItem = findOrCreateSlideTreeItemForModel(root, slide, model);
             if (slideItem == null) return;
 
-            // Proveri da li element već postoji
             if (elementToTreeItem.containsKey(element)) return;
 
-            // Kreiraj i dodaj element node
             GraffTreeItem elementItem = new GraffTreeItem(element);
             model.insertNodeInto(elementItem, slideItem, slideItem.getChildCount());
             elementToTreeItem.put(element, elementItem);
@@ -217,9 +188,6 @@ public class GraffTreeImpl implements GraffTree {
         return slideItem;
     }
 
-    // ------------------------------------------------------------------------
-    // Remove Element Node
-    // ------------------------------------------------------------------------
     public void removeElementNode(ElementItem element) {
         if (element == null || graffTreeView == null) return;
 
@@ -228,15 +196,13 @@ public class GraffTreeImpl implements GraffTree {
             if (node != null) {
                 try {
                     ((DefaultTreeModel) graffTreeView.getModel()).removeNodeFromParent(node);
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) {
+                }
                 SwingUtilities.updateComponentTreeUI(graffTreeView);
             }
         });
     }
 
-    // ------------------------------------------------------------------------
-    // Find Tree Item
-    // ------------------------------------------------------------------------
     private GraffTreeItem findTreeItemForNode(GraffTreeItem root, GraffNode target) {
         if (root == null || target == null) return null;
 
@@ -252,9 +218,6 @@ public class GraffTreeImpl implements GraffTree {
         return null;
     }
 
-    // ------------------------------------------------------------------------
-    // Add Child Node (Project / Presentation / Slide)
-    // ------------------------------------------------------------------------
     public void addChild(GraffTreeItem parent) {
         GraffNode node = parent.getGraffNode();
         MainFrame frame = MainFrame.getInstance();
@@ -280,7 +243,6 @@ public class GraffTreeImpl implements GraffTree {
             return;
         }
 
-        // Dialog for choosing child type
         JDialog izbor = new JDialog(MainFrame.getInstance(), "Podcvor projekta", true);
         izbor.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 20));
         izbor.setSize(300, 100);
@@ -340,9 +302,6 @@ public class GraffTreeImpl implements GraffTree {
         expandAllNodes(graffTreeView);
     }
 
-    // ------------------------------------------------------------------------
-// ADD PROJECT FROM LOAD
-// ------------------------------------------------------------------------
     public void addLoadedProject(Project project) {
         if (project == null || graffTreeView == null) return;
 
@@ -350,19 +309,15 @@ public class GraffTreeImpl implements GraffTree {
             DefaultTreeModel model = (DefaultTreeModel) graffTreeView.getModel();
             GraffTreeItem root = (GraffTreeItem) model.getRoot();
 
-            // Pronađi ili kreiraj tree item za ovaj projekat
             GraffTreeItem projectItem = findTreeItemForNode(root, project);
 
             if (projectItem == null) {
-                // Ako projekat ne postoji u drvetu, dodaj ga
                 projectItem = new GraffTreeItem(project);
                 model.insertNodeInto(projectItem, root, root.getChildCount());
             } else {
-                // Ako postoji, obriši sve njegove dece
                 projectItem.removeAllChildren();
             }
 
-            // Dodaj sve čvorove iz projekta u drvo
             addProjectChildrenToTree(project, projectItem, model);
 
             model.reload();
@@ -378,10 +333,8 @@ public class GraffTreeImpl implements GraffTree {
                 for (GraffNode slideNode : pres.getChildren()) {
                     if (slideNode instanceof Slide slide) {
                         for (ElementItem el : slide.getElements()) {
-                            // Pronađi slide item u drvetu
                             GraffTreeItem slideItem = findTreeItemForNode((GraffTreeItem) graffTreeView.getModel().getRoot(), slide);
                             if (slideItem != null) {
-                                // Pronađi element item
                                 for (int i = 0; i < slideItem.getChildCount(); i++) {
                                     Object childObj = slideItem.getChildAt(i);
                                     if (childObj instanceof GraffTreeItem treeItem && treeItem.getGraffNode() == el) {
@@ -395,10 +348,8 @@ public class GraffTreeImpl implements GraffTree {
                 }
             } else if (child instanceof Slide slide) {
                 for (ElementItem el : slide.getElements()) {
-                    // Pronađi slide item u drvetu
                     GraffTreeItem slideItem = findTreeItemForNode((GraffTreeItem) graffTreeView.getModel().getRoot(), slide);
                     if (slideItem != null) {
-                        // Pronađi element item
                         for (int i = 0; i < slideItem.getChildCount(); i++) {
                             Object childObj = slideItem.getChildAt(i);
                             if (childObj instanceof GraffTreeItem treeItem && treeItem.getGraffNode() == el) {
@@ -418,23 +369,19 @@ public class GraffTreeImpl implements GraffTree {
                 GraffTreeItem presItem = new GraffTreeItem(pres);
                 model.insertNodeInto(presItem, projectItem, projectItem.getChildCount());
 
-                // Dodaj slide-ove prezentacije
                 for (GraffNode slideNode : pres.getChildren()) {
                     if (slideNode instanceof Slide slide) {
                         GraffTreeItem slideItem = new GraffTreeItem(slide);
                         model.insertNodeInto(slideItem, presItem, presItem.getChildCount());
 
-                        // 🔥 BITNO: Dodaj i elemente u drvo!
                         addElementsToTree(slide, slideItem, model);
                     }
                 }
 
             } else if (child instanceof Slide slide) {
-                // Ako su slide-ovi direktno u projektu
                 GraffTreeItem slideItem = new GraffTreeItem(slide);
                 model.insertNodeInto(slideItem, projectItem, projectItem.getChildCount());
 
-                // 🔥 BITNO: Dodaj i elemente u drvo!
                 addElementsToTree(slide, slideItem, model);
             }
         }
@@ -447,14 +394,10 @@ public class GraffTreeImpl implements GraffTree {
             GraffTreeItem elItem = new GraffTreeItem(el);
             model.insertNodeInto(elItem, slideItem, slideItem.getChildCount());
 
-            // Mapiraj element na tree item (za kasnije brisanje/selekciju)
             elementToTreeItem.put(el, elItem);
         }
     }
 
-    // ------------------------------------------------------------------------
-    // Delete Child
-    // ------------------------------------------------------------------------
     @Override
     public void deleteChild(GraffTreeItem selectedChild) {
         if (selectedChild == null || graffTreeView == null) return;
@@ -467,7 +410,6 @@ public class GraffTreeImpl implements GraffTree {
             return;
         }
 
-        // PROJECT DELETE
         if (node instanceof Project proj) {
             for (GraffNode child : proj.getChildren()) {
                 if (child instanceof Presentation pres) {
@@ -481,20 +423,13 @@ public class GraffTreeImpl implements GraffTree {
 
             frame.removeProjectView(proj);
 
-            Workspace ws = ApplicationFramework.getInstance()
-                    .getGraffRepository()
-                    .getWorkspace();
+            Workspace ws = ApplicationFramework.getInstance().getGraffRepository().getWorkspace();
 
             ws.removeChild(proj);
 
             proj.setParent(null);
 
-        }
-
-        // PRESENTATION DELETE
-        else if (node instanceof Presentation pres) {
-
-            // zatvori presentation tab
+        } else if (node instanceof Presentation pres) {
             for (int i = frame.getTabbedPane().getTabCount() - 1; i >= 0; i--) {
                 Component comp = frame.getTabbedPane().getComponentAt(i);
                 if (comp instanceof PresentationView pv && pv.getPresentation() == pres) {
@@ -502,34 +437,25 @@ public class GraffTreeImpl implements GraffTree {
                 }
             }
 
-            // izbaci iz projekta
             if (pres.getParent() instanceof Project pr)
                 pr.removeChild(pres);
-        }
-
-        // SLIDE DELETE
-        else if (node instanceof Slide slide) {
-
-            // ako je dete prezentacije
+        } else if (node instanceof Slide slide) {
             if (slide.getParent() instanceof Presentation pres) {
                 pres.removeChild(slide);
-            }
-            // ako je direktno u projektu !!!
-            else if (slide.getParent() instanceof Project proj) {
+            } else if (slide.getParent() instanceof Project proj) {
                 proj.removeChild(slide);
                 removeSlideTab(frame, slide);
             }
         }
 
-        // ukloni iz stabla
         try {
             ((DefaultTreeModel) graffTreeView.getModel()).removeNodeFromParent(selectedChild);
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
 
 
         SwingUtilities.updateComponentTreeUI(graffTreeView);
 
-        // PROVERI da li je projekat ostao prazan → ako jeste obriši ga
         GraffNode parent = node.getParent();
         if (parent instanceof Project proj) {
             if (proj.getChildren().isEmpty() && proj.getParent() instanceof Workspace ws) {
@@ -542,10 +468,10 @@ public class GraffTreeImpl implements GraffTree {
                 if (projItem != null) {
                     try {
                         ((DefaultTreeModel) graffTreeView.getModel()).removeNodeFromParent(projItem);
-                    } catch (Exception ignored) {}
+                    } catch (Exception ignored) {
+                    }
                 }
 
-                // zatvori sve tabove vezane za taj projekat
                 for (int i = frame.getTabbedPane().getTabCount() - 1; i >= 0; i--) {
                     Component comp = frame.getTabbedPane().getSelectedComponent();
                     if (comp instanceof PresentationView pv && pv.getPresentation().getParent() == proj) {
@@ -575,9 +501,6 @@ public class GraffTreeImpl implements GraffTree {
         }
     }
 
-    // ------------------------------------------------------------------------
-    // Open Color Dialog
-    // ------------------------------------------------------------------------
     public void openColorDialog(Workspace ws, GraffTreeItem parent, String type) {
 
         JDialog color = new JDialog(MainFrame.getInstance(), "Odaberi boju", true);
@@ -615,9 +538,6 @@ public class GraffTreeImpl implements GraffTree {
 
                 Color selectedColor = new Color(r, g, b);
 
-                // -------------------------
-                // KREIRANJE PROJECT-A
-                // -------------------------
                 Project project = (Project) createChild(ws, "Project");
                 ws.addChild(project);
 
@@ -627,7 +547,6 @@ public class GraffTreeImpl implements GraffTree {
                 base = new ColorB(base, b);
                 project.setGraffColor(base);
 
-                // provera boje
                 for (GraffNode child : ws.getChildren()) {
                     if (child instanceof Project p && p != project) {
                         if (p.getAWTColor().equals(selectedColor)) {
@@ -638,9 +557,6 @@ public class GraffTreeImpl implements GraffTree {
                     }
                 }
 
-                // -------------------------
-                // DODAVANJE DECE
-                // -------------------------
                 GraffTreeItem projectItem = new GraffTreeItem(project);
 
                 if (type.equals("Presentation")) {
@@ -654,9 +570,6 @@ public class GraffTreeImpl implements GraffTree {
                     projectItem.add(new GraffTreeItem(slide));
                 }
 
-                // -------------------------
-                // SAMO DRVO
-                // -------------------------
                 parent.add(projectItem);
                 expandAndRefresh();
 
@@ -679,7 +592,6 @@ public class GraffTreeImpl implements GraffTree {
         color.setVisible(true);
     }
 
-    // ------------------------------------------------------------------------
     @Override
     public GraffTreeItem getSelectedNode() {
         return (GraffTreeItem) graffTreeView.getLastSelectedPathComponent();

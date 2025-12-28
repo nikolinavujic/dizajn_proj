@@ -10,7 +10,6 @@ import java.awt.*;
 @Setter
 
 public class Context {
-
     private Strategy currStrategy;
 
     private Rectangle startBounds;

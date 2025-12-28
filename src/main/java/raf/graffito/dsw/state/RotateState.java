@@ -3,22 +3,12 @@ package raf.graffito.dsw.state;
 import raf.graffito.dsw.gui.swing.command.RotateCommand;
 import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.prototype.ElementItem;
-import raf.graffito.dsw.strategy.Context;
-import raf.graffito.dsw.strategy.concretes.RotateStrategy;
 import raf.graffito.dsw.view.SlideView;
 
-import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 
 public class RotateState implements State {
-
-    private ElementItem selected;
-
-    private double startRotation;
-    private Point startMouse;
-
-    private Context ctx = new Context(new RotateStrategy());
 
     @Override
     public void mouseClicked(MouseEvent e, SlideView sv) {
@@ -34,7 +24,6 @@ public class RotateState implements State {
             sv.clearSelection();
             sv.hideOverlay();
         }
-
         sv.repaint();
     }
 
@@ -60,16 +49,9 @@ public class RotateState implements State {
             double before = el.getRotation();
             el.setRotation(before - 90);
 
-            RotateCommand cmd = new RotateCommand(
-                    sv.getSlide(),
-                    el,
-                    before,
-                    el.getRotation()
-            );
+            RotateCommand cmd = new RotateCommand(sv.getSlide(), el, before, el.getRotation());
 
-            MainFrame.getInstance()
-                    .getCommandManager()
-                    .executeCommand(cmd);
+            MainFrame.getInstance().getCommandManager().executeCommand(cmd);
         }
 
         sv.repaint();
@@ -81,16 +63,9 @@ public class RotateState implements State {
             double before = el.getRotation();
             el.setRotation(before + 90);
 
-            RotateCommand cmd = new RotateCommand(
-                    sv.getSlide(),
-                    el,
-                    before,
-                    el.getRotation()
-            );
+            RotateCommand cmd = new RotateCommand(sv.getSlide(), el, before, el.getRotation());
 
-            MainFrame.getInstance()
-                    .getCommandManager()
-                    .executeCommand(cmd);
+            MainFrame.getInstance().getCommandManager().executeCommand(cmd);
         }
 
         sv.repaint();

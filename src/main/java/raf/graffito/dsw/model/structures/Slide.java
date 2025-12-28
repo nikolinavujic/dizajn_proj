@@ -1,9 +1,6 @@
 package raf.graffito.dsw.model.structures;
 
 import lombok.Getter;
-import lombok.Setter;
-import raf.graffito.dsw.gui.swing.tree.GraffTreeImpl;
-import raf.graffito.dsw.gui.swing.view.MainFrame;
 import raf.graffito.dsw.model.composite.GraffNode;
 import raf.graffito.dsw.model.composite.GraffNodeComposite;
 import raf.graffito.dsw.model.space.AreaSumSpaceCheckStrategy;
@@ -12,14 +9,12 @@ import raf.graffito.dsw.observer.IPublisher;
 import raf.graffito.dsw.observer.ISubscriber;
 import raf.graffito.dsw.prototype.ElementItem;
 
-import java.awt.*;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 @Getter
 public class Slide extends GraffNodeComposite implements Serializable, IPublisher {
-
     private String naziv;
     private int width = 800;
     private int height = 600;

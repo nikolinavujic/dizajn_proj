@@ -18,7 +18,6 @@ public class ActionManager {
     private SaveTemplateAction saveTemplateAction;
     private LoadTemplateAction loadTemplateAction;
 
-
     public ActionManager() {
         init();
     }
